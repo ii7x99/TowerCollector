@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import info.zamojski.soft.towercollector.MyApplication;
 import info.zamojski.soft.towercollector.R;
@@ -65,6 +66,10 @@ public class UploaderWorker extends Worker implements IProgressListener {
     public static final String INTENT_KEY_UPLOAD_TO_T0ST_CONTRIBUTOR = "upload_to_t0st_contributor";
     public static final String INTENT_KEY_UPLOAD_TRY_REUPLOAD = "try_reupload";
     public static final String INTENT_KEY_START_INTENT_SOURCE = "start_intent_source";
+    public static final String INTENT_KEY_AUTO_UPLOAD = "auto_upload";
+
+    // Only one upload may run at a time, otherwise the same measurements could be sent twice.
+    private static final AtomicBoolean isUploadInProgress = new AtomicBoolean(false);
     public static final String PROGRESS = "PROGRESS";
     public static final String PROGRESS_MAX = "PROGRESS_MAX";
     public static final int PROGRESS_MIN_VALUE = 0;
@@ -114,6 +119,23 @@ public class UploaderWorker extends Worker implements IProgressListener {
     @NonNull
     @Override
     public Result doWork() {
+        boolean isAutoUpload = getInputData().getBoolean(INTENT_KEY_AUTO_UPLOAD, false);
+        if (!isUploadInProgress.compareAndSet(false, true)) {
+            Timber.d("doWork(): Another upload is in progress (auto upload = %s)", isAutoUpload);
+            if (isAutoUpload) {
+                // try again later, WorkManager applies backoff
+                return Result.retry();
+            }
+            return Result.failure(getMessageData(getStringById(R.string.uploader_already_running)));
+        }
+        try {
+            return doWorkInternal();
+        } finally {
+            isUploadInProgress.set(false);
+        }
+    }
+
+    private Result doWorkInternal() {
         try {
             Notification notification = notificationHelper.createNotification(notificationManager);
             ForegroundInfo foregroundInfo;
@@ -236,7 +258,7 @@ public class UploaderWorker extends Worker implements IProgressListener {
             Timber.e(ex, "doWork(): Uploader failed");
             return Result.failure(getMessageData(ex.getMessage()));
         } finally {
-            MyApplication.stopBackgroundTask();
+            MyApplication.stopBackgroundTask(this);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 UploaderQuickSettingsTileService.requestTileUpdate(false);
             }

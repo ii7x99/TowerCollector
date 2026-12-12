@@ -1010,7 +1010,7 @@ public class MainActivity extends AppCompatActivity
     // ========== MENU START/STOP METHODS ========== //
 
     private void startCollectorServiceWithCheck() {
-        String runningTaskClassName = MyApplication.getBackgroundTaskName();
+        String runningTaskClassName = MyApplication.getConflictingBackgroundTaskName(CollectorService.class);
         if (runningTaskClassName != null) {
             Timber.d("startCollectorServiceWithCheck(): Another task is running in background: %s", runningTaskClassName);
             backgroundTaskHelper.showTaskRunningMessage(activityView, runningTaskClassName);
@@ -1139,7 +1139,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void startUploaderTaskWithCheck() {
-        String runningTaskClassName = MyApplication.getBackgroundTaskName();
+        String runningTaskClassName = MyApplication.getConflictingBackgroundTaskName(UploaderWorker.class);
         if (runningTaskClassName != null) {
             Timber.d("startUploaderTaskWithCheck(): Another task is running in background: %s", runningTaskClassName);
             backgroundTaskHelper.showTaskRunningMessage(activityView, runningTaskClassName);
@@ -1365,7 +1365,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void startExportTaskWithCheck() {
-        String runningTaskClassName = MyApplication.getBackgroundTaskName();
+        String runningTaskClassName = MyApplication.getConflictingBackgroundTaskName(ExportWorker.class);
         if (runningTaskClassName != null) {
             Timber.d("startExportTask(): Another task is running in background: %s", runningTaskClassName);
             backgroundTaskHelper.showTaskRunningMessage(activityView, runningTaskClassName);

@@ -327,6 +327,20 @@
     <string name="preferences_reupload_if_upload_fails_title">Try upload again if fails</string>
     <string name="preferences_reupload_if_upload_fails_on_summary">If upload fails for one of the projects the app will keep measurements for max 30 days and try to upload them again.</string>
     <string name="preferences_reupload_if_upload_fails_off_summary">The app will delete uploaded measurements if upload succeed to at least one of the projects.</string>
+    <string name="preferences_auto_upload_while_collecting_title">Auto upload while collecting</string>
+    <string name="preferences_auto_upload_while_collecting_on_summary">New measurements are uploaded in the background without stopping the collector. Remaining data is uploaded when collecting stops.</string>
+    <string name="preferences_auto_upload_while_collecting_off_summary">Upload only when started manually.</string>
+    <string name="preferences_auto_upload_interval_title">Auto upload interval</string>
+    <string-array name="preferences_auto_upload_interval_entries_labels">
+        <item>Every 5 minutes</item>
+        <item>Every 15 minutes</item>
+        <item>Every 30 minutes</item>
+        <item>Every hour</item>
+        <item>Every 2 hours</item>
+    </string-array>
+    <string name="preferences_auto_upload_wifi_only_title">Auto upload on Wi-Fi only</string>
+    <string name="preferences_auto_upload_wifi_only_on_summary">Uploads wait until an unmetered connection is available.</string>
+    <string name="preferences_auto_upload_wifi_only_off_summary">Uploads use any available connection, including mobile data.</string>
     <string name="preferences_opencellid_enabled_title">Enable OCID upload</string>
     <string name="preferences_opencellid_enabled_on_summary">Measurements will be uploaded to OpenCellID.org.</string>
     <string name="preferences_opencellid_enabled_off_summary">Measurements will not be uploaded to OpenCellID.org.</string>

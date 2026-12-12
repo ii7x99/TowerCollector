@@ -236,6 +236,23 @@ public class PreferencesProvider {
         return value;
     }
 
+    public boolean isAutoUploadWhileCollectingEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_auto_upload_while_collecting_key, R.bool.preferences_auto_upload_while_collecting_default_value);
+    }
+
+    public int getAutoUploadIntervalMinutes() {
+        String value = stringPreferenceProvider.getPreference(R.string.preferences_auto_upload_interval_key, R.string.preferences_auto_upload_interval_default_value);
+        try {
+            return Math.max(1, Integer.parseInt(value.trim()));
+        } catch (NumberFormatException ex) {
+            return 30;
+        }
+    }
+
+    public boolean isAutoUploadWifiOnlyEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_auto_upload_wifi_only_key, R.bool.preferences_auto_upload_wifi_only_default_value);
+    }
+
     public boolean isReuploadIfUploadFailsEnabled() {
         boolean value = booleanPreferenceProvider.getPreference(R.string.preferences_reupload_if_upload_fails_key, R.bool.preferences_reupload_if_upload_fails_default_value);
         return value;

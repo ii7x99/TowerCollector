@@ -34,6 +34,20 @@
     <string name="preferences_reupload_if_upload_fails_key" translatable="false">reupload_if_upload_fails</string>
     <bool name="preferences_reupload_if_upload_fails_default_value" translatable="false">true</bool>
 
+    <string name="preferences_auto_upload_while_collecting_key" translatable="false">auto_upload_while_collecting</string>
+    <bool name="preferences_auto_upload_while_collecting_default_value" translatable="false">false</bool>
+    <string name="preferences_auto_upload_interval_key" translatable="false">auto_upload_interval</string>
+    <string name="preferences_auto_upload_interval_default_value" translatable="false">30</string>
+    <string-array name="preferences_auto_upload_interval_entries_values" translatable="false">
+        <item>5</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+    </string-array>
+    <string name="preferences_auto_upload_wifi_only_key" translatable="false">auto_upload_wifi_only</string>
+    <bool name="preferences_auto_upload_wifi_only_default_value" translatable="false">false</bool>
+
     <string name="preferences_enabled_export_types_key" translatable="false">enabled_export_types</string>
     <string name="preferences_enabled_export_types_default_value" translatable="false" />
 

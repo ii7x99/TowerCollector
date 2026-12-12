@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -32,6 +33,7 @@ import info.zamojski.soft.towercollector.logging.ConsoleLoggingTree;
 import info.zamojski.soft.towercollector.logging.FileLoggingTree;
 import info.zamojski.soft.towercollector.providers.AppThemeProvider;
 import info.zamojski.soft.towercollector.providers.preferences.PreferencesProvider;
+import info.zamojski.soft.towercollector.uploader.UploaderWorker;
 import info.zamojski.soft.towercollector.utils.ExceptionUtils;
 import info.zamojski.soft.towercollector.utils.HashUtils;
 
@@ -63,7 +65,8 @@ public class MyApplication extends Application {
     private static int appTheme;
     private static int popupTheme;
 
-    private static String backgroundTaskName = null;
+    // Names of background tasks currently running. Collector and uploader may run together.
+    private static final Set<String> runningBackgroundTasks = new LinkedHashSet<>();
 
     private static Set<String> handledSilentExceptionHashes = new HashSet<>();
 
@@ -314,19 +317,43 @@ public class MyApplication extends Application {
     }
 
     public synchronized static void startBackgroundTask(Object task) {
-        backgroundTaskName = task.getClass().getName();
+        runningBackgroundTasks.add(task.getClass().getName());
     }
 
-    public synchronized static void stopBackgroundTask() {
-        backgroundTaskName = null;
+    public synchronized static void stopBackgroundTask(Object task) {
+        runningBackgroundTasks.remove(task.getClass().getName());
     }
 
+    /**
+     * Returns the name of any running background task, or null when nothing runs.
+     */
     public synchronized static String getBackgroundTaskName() {
-        return backgroundTaskName;
+        return runningBackgroundTasks.isEmpty() ? null : runningBackgroundTasks.iterator().next();
+    }
+
+    /**
+     * Returns the name of a running task that prevents starting the given one, or null if it can start.
+     * The collector and the uploader are allowed to run at the same time, so cells can be
+     * uploaded without stopping the collection. Everything else stays mutually exclusive.
+     */
+    public synchronized static String getConflictingBackgroundTaskName(Class<?> requested) {
+        String requestedName = requested.getName();
+        for (String running : runningBackgroundTasks) {
+            if (!areCompatible(requestedName, running)) {
+                return running;
+            }
+        }
+        return null;
+    }
+
+    private static boolean areCompatible(String a, String b) {
+        String collector = CollectorService.class.getName();
+        String uploader = UploaderWorker.class.getName();
+        return (a.equals(collector) && b.equals(uploader)) || (a.equals(uploader) && b.equals(collector));
     }
 
     public synchronized static boolean isBackgroundTaskRunning(Class clazz) {
-        return (backgroundTaskName != null && backgroundTaskName.equals(clazz.getName()));
+        return runningBackgroundTasks.contains(clazz.getName());
     }
 
     public synchronized static void handleSilentException(Throwable throwable) {

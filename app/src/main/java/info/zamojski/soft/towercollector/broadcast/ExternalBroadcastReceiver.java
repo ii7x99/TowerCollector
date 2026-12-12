@@ -29,6 +29,7 @@ import info.zamojski.soft.towercollector.enums.FileType;
 import info.zamojski.soft.towercollector.events.CollectorStartedEvent;
 import info.zamojski.soft.towercollector.export.ExportWorker;
 import info.zamojski.soft.towercollector.providers.preferences.PreferencesProvider;
+import info.zamojski.soft.towercollector.uploader.AutoUploadScheduler;
 import info.zamojski.soft.towercollector.uploader.UploaderWorker;
 import info.zamojski.soft.towercollector.utils.ApkUtils;
 import info.zamojski.soft.towercollector.utils.BackgroundTaskHelper;
@@ -82,7 +83,7 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
     }
 
     private void startCollectorServiceInternal(Context context, IntentSource source, boolean isBackground) {
-        if (!canStartBackgroundService(context)) {
+        if (!canStartBackgroundService(context, CollectorService.class)) {
             return;
         }
         ACRA.getErrorReporter().putCustomData("STARTUP_INTENT", source.toString());
@@ -133,7 +134,7 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
     }
 
     public void startUploaderWorker(Context context, IntentSource source) {
-        if (!canStartBackgroundService(context)) {
+        if (!canStartBackgroundService(context, UploaderWorker.class)) {
             return;
         }
         if (!NetworkUtils.isNetworkAvailable(MyApplication.getApplication())) {
@@ -173,10 +174,12 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
     public static void stopUploaderWorker(Context context) {
         WorkManager.getInstance(MyApplication.getApplication())
             .cancelAllWorkByTag(UploaderWorker.WORKER_TAG);
+        WorkManager.getInstance(MyApplication.getApplication())
+            .cancelAllWorkByTag(AutoUploadScheduler.WORKER_TAG);
     }
 
     public void startExportWorker(Context context, IntentSource source) {
-        if (!canStartBackgroundService(context))
+        if (!canStartBackgroundService(context, ExportWorker.class))
             return;
         Timber.d("startExportWorker(): Starting worker from broadcast");
         List<FileType> recentFileTypes = MyApplication.getPreferencesProvider().getEnabledExportFileTypes();
@@ -204,8 +207,8 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
             .cancelAllWorkByTag(ExportWorker.WORKER_TAG);
     }
 
-    private boolean canStartBackgroundService(Context context) {
-        String runningTaskClassName = MyApplication.getBackgroundTaskName();
+    private boolean canStartBackgroundService(Context context, Class<?> requestedTask) {
+        String runningTaskClassName = MyApplication.getConflictingBackgroundTaskName(requestedTask);
         if (runningTaskClassName != null) {
             Timber.d("canStartBackgroundService(): Another task is running in background: %s", runningTaskClassName);
             BackgroundTaskHelper backgroundTaskHelper = new BackgroundTaskHelper(context);

@@ -72,6 +72,7 @@ import info.zamojski.soft.towercollector.events.CollectorStateChangedEvent;
 import info.zamojski.soft.towercollector.events.GpsStatusChangedEvent;
 import info.zamojski.soft.towercollector.events.MeasurementProcessedEvent;
 import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
+import info.zamojski.soft.towercollector.uploader.AutoUploadScheduler;
 import info.zamojski.soft.towercollector.events.SystemTimeChangedEvent;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -144,6 +145,7 @@ public class CollectorService extends Service {
     private WakeLock wakeLock;
 
     private IntentSource startIntentSource = IntentSource.System;
+    private final AutoUploadScheduler autoUploadScheduler = new AutoUploadScheduler();
     private int apiVersionUsed;
 
     private boolean isCreatedSuccessfully = false;
@@ -294,6 +296,9 @@ public class CollectorService extends Service {
 
         EventBus.getDefault().postSticky(new CollectorStateChangedEvent(true));
 
+        // upload new cells periodically without stopping the collector (if enabled in upload settings)
+        autoUploadScheduler.start();
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             CollectorQuickSettingsTileService.requestTileUpdate(true);
         }
@@ -324,7 +329,8 @@ public class CollectorService extends Service {
             if (wakeLock != null && wakeLock.isHeld())
                 wakeLock.release();
         }
-        MyApplication.stopBackgroundTask();
+        autoUploadScheduler.stop(MyApplication.getPreferencesProvider().isAutoUploadWhileCollectingEnabled());
+        MyApplication.stopBackgroundTask(this);
         stopForeground(true);
         cancelNextGpsStatusCheck();
         if (periodicalPhoneStateListener != null) {

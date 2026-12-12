@@ -165,7 +165,7 @@ public class ExportWorker extends Worker implements IProgressListener {
             Timber.e(ex, "doWork(): Export failed");
             return Result.failure(getMessageData(ex.getMessage()));
         } finally {
-            MyApplication.stopBackgroundTask();
+            MyApplication.stopBackgroundTask(this);
             if (generator != null)
                 generator.removeProgressListener(this);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

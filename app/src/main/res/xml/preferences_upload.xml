@@ -16,6 +16,27 @@
             app:summaryOff="@string/preferences_reupload_if_upload_fails_off_summary"
             app:summaryOn="@string/preferences_reupload_if_upload_fails_on_summary"
             app:title="@string/preferences_reupload_if_upload_fails_title" />
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_auto_upload_while_collecting_default_value"
+            app:key="@string/preferences_auto_upload_while_collecting_key"
+            app:summaryOff="@string/preferences_auto_upload_while_collecting_off_summary"
+            app:summaryOn="@string/preferences_auto_upload_while_collecting_on_summary"
+            app:title="@string/preferences_auto_upload_while_collecting_title" />
+        <ListPreference
+            app:defaultValue="@string/preferences_auto_upload_interval_default_value"
+            app:dependency="@string/preferences_auto_upload_while_collecting_key"
+            app:entries="@array/preferences_auto_upload_interval_entries_labels"
+            app:entryValues="@array/preferences_auto_upload_interval_entries_values"
+            app:key="@string/preferences_auto_upload_interval_key"
+            app:title="@string/preferences_auto_upload_interval_title"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_auto_upload_wifi_only_default_value"
+            app:dependency="@string/preferences_auto_upload_while_collecting_key"
+            app:key="@string/preferences_auto_upload_wifi_only_key"
+            app:summaryOff="@string/preferences_auto_upload_wifi_only_off_summary"
+            app:summaryOn="@string/preferences_auto_upload_wifi_only_on_summary"
+            app:title="@string/preferences_auto_upload_wifi_only_title" />
     </PreferenceCategory>
     <PreferenceCategory app:title="@string/ocid_name">
         <SwitchPreferenceCompat
