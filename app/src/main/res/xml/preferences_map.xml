@@ -28,6 +28,18 @@
             app:summaryOn="@string/preferences_main_map_unmetered_only_on_summary"
             app:title="@string/preferences_main_map_unmetered_only_title" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_main_map_ocid_coverage_default_value"
+            app:key="@string/preferences_main_map_ocid_coverage_key"
+            app:summaryOff="@string/preferences_main_map_ocid_coverage_off_summary"
+            app:summaryOn="@string/preferences_main_map_ocid_coverage_on_summary"
+            app:title="@string/preferences_main_map_ocid_coverage_title" />
+
+        <Preference
+            app:key="@string/preferences_main_map_ocid_download_key"
+            app:summary="@string/preferences_main_map_ocid_download_summary_empty"
+            app:title="@string/preferences_main_map_ocid_download_title" />
+
         <SeekBarPreference
             android:max="@integer/preferences_main_map_max_clustering_zoom_level_max_value"
             app:allowDividerBelow="true"

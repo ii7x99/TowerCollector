@@ -903,6 +903,70 @@ public class MeasurementsDatabase {
 
     // ========== GET SINGLETON INSTANCE ========== //
 
+    // cell identifiers that mean "unknown" (mostly neighbouring cells) - never treated as real cells
+    private static final String VALID_CELL_CONDITION = CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_CID + " NOT IN (2147483647, 9223372036854775807)"
+            + " AND " + CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_LAC + " != 2147483647"
+            + " AND " + CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_MCC + " != 2147483647"
+            + " AND " + CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_MNC + " != 2147483647";
+
+    /**
+     * Countries (MCCs) of all collected cells.
+     */
+    public List<Integer> getDistinctMccs() {
+        List<Integer> result = new ArrayList<>();
+        SQLiteDatabase db = helper.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT DISTINCT " + CellsTable.COLUMN_MCC + " FROM " + CellsTable.TABLE_NAME
+                + " WHERE " + VALID_CELL_CONDITION, null)) {
+            while (cursor.moveToNext())
+                result.add(cursor.getInt(0));
+        }
+        return result;
+    }
+
+    /**
+     * Every collected cell with a full identifier, as {mcc, mnc, lac, cid}.
+     */
+    public List<long[]> getAllValidCellKeys() {
+        List<long[]> result = new ArrayList<>();
+        SQLiteDatabase db = helper.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT DISTINCT " + CellsTable.COLUMN_MCC + ", " + CellsTable.COLUMN_MNC + ", " + CellsTable.COLUMN_LAC + ", " + CellsTable.COLUMN_CID
+                + " FROM " + CellsTable.TABLE_NAME + " WHERE " + VALID_CELL_CONDITION, null)) {
+            while (cursor.moveToNext())
+                result.add(new long[]{cursor.getLong(0), cursor.getLong(1), cursor.getLong(2), cursor.getLong(3)});
+        }
+        return result;
+    }
+
+    /**
+     * Serving cells seen inside the area with the average position they were measured at,
+     * as {mcc, mnc, lac, cid, latE6, lonE6}. Includes already uploaded measurements still kept locally.
+     */
+    public List<long[]> getServingCellsInArea(Boundaries boundaries, int limit) {
+        List<long[]> result = new ArrayList<>();
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String m = MeasurementsTable.TABLE_NAME, s = CellSignalsTable.TABLE_NAME, c = CellsTable.TABLE_NAME;
+        String query = "SELECT " + c + "." + CellsTable.COLUMN_MCC + ", " + c + "." + CellsTable.COLUMN_MNC + ", "
+                + c + "." + CellsTable.COLUMN_LAC + ", " + c + "." + CellsTable.COLUMN_CID + ", "
+                + "AVG(" + m + "." + MeasurementsTable.COLUMN_LATITUDE + "), AVG(" + m + "." + MeasurementsTable.COLUMN_LONGITUDE + ")"
+                + " FROM " + m
+                + " INNER JOIN " + s + " ON " + m + "." + MeasurementsTable.COLUMN_ROW_ID + " = " + s + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID
+                + " INNER JOIN " + c + " ON " + s + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + c + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE " + s + "." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0 AND " + VALID_CELL_CONDITION
+                + " AND " + m + "." + MeasurementsTable.COLUMN_LATITUDE + " > ? AND " + m + "." + MeasurementsTable.COLUMN_LATITUDE + " < ?"
+                + " AND " + m + "." + MeasurementsTable.COLUMN_LONGITUDE + " > ? AND " + m + "." + MeasurementsTable.COLUMN_LONGITUDE + " < ?"
+                + " GROUP BY " + c + "." + CellsTable.COLUMN_ROW_ID
+                + " LIMIT " + limit;
+        try (Cursor cursor = db.rawQuery(query, new String[]{
+                String.valueOf(boundaries.getMinLat()), String.valueOf(boundaries.getMaxLat()),
+                String.valueOf(boundaries.getMinLon()), String.valueOf(boundaries.getMaxLon())})) {
+            while (cursor.moveToNext()) {
+                result.add(new long[]{cursor.getLong(0), cursor.getLong(1), cursor.getLong(2), cursor.getLong(3),
+                        Math.round(cursor.getDouble(4) * 1e6), Math.round(cursor.getDouble(5) * 1e6)});
+            }
+        }
+        return result;
+    }
+
     public static MeasurementsDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (MeasurementsDatabase.class) {

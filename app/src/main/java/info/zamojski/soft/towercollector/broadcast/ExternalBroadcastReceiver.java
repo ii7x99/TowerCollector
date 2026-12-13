@@ -79,10 +79,18 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
     }
 
     public void startCollectorServiceFromBackground(Context context, IntentSource source) {
-        startCollectorServiceInternal(context, source, true);
+        startCollectorServiceInternal(context, source, true, false);
+    }
+
+    public void startCollectorServiceFromCar(Context context) {
+        startCollectorServiceInternal(context, IntentSource.System, true, true);
     }
 
     private void startCollectorServiceInternal(Context context, IntentSource source, boolean isBackground) {
+        startCollectorServiceInternal(context, source, isBackground, false);
+    }
+
+    private void startCollectorServiceInternal(Context context, IntentSource source, boolean isBackground, boolean startedByCar) {
         if (!canStartBackgroundService(context, CollectorService.class)) {
             return;
         }
@@ -99,6 +107,7 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
         }
         Timber.d("startCollectorService(): Starting service from broadcast");
         Intent intent = getCollectorIntent(context, source);
+        intent.putExtra(CollectorService.INTENT_KEY_STARTED_BY_CAR, startedByCar);
 
         try {
             ContextCompat.startForegroundService(context, intent);

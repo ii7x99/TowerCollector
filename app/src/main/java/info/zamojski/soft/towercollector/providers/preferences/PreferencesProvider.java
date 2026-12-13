@@ -236,6 +236,24 @@ public class PreferencesProvider {
         return value;
     }
 
+    public boolean isCarAutoCollectEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_car_auto_collect_enabled_key, R.bool.preferences_car_auto_collect_enabled_default_value);
+    }
+
+    public java.util.Set<String> getCarAutoCollectDevices() {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(MyApplication.getApplication());
+        java.util.Set<String> devices = prefs.getStringSet(MyApplication.getApplication().getString(R.string.preferences_car_auto_collect_devices_key), null);
+        return devices == null ? new java.util.HashSet<>() : new java.util.HashSet<>(devices);
+    }
+
+    public boolean isCollectorStartedByCar() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_collector_started_by_car_key, R.bool.preferences_collector_started_by_car_default_value);
+    }
+
+    public void setCollectorStartedByCar(boolean startedByCar) {
+        booleanPreferenceProvider.setPreference(R.string.preferences_collector_started_by_car_key, startedByCar);
+    }
+
     public boolean isAutoUploadWhileCollectingEnabled() {
         return booleanPreferenceProvider.getPreference(R.string.preferences_auto_upload_while_collecting_key, R.bool.preferences_auto_upload_while_collecting_default_value);
     }
@@ -299,6 +317,10 @@ public class PreferencesProvider {
 
     public void setMainMapZoomLevel(float zoomLevel) {
         floatPreferenceProvider.setPreference(R.string.preferences_main_map_zoom_level_key, zoomLevel);
+    }
+
+    public boolean isMainMapOcidCoverageEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_main_map_ocid_coverage_key, R.bool.preferences_main_map_ocid_coverage_default_value);
     }
 
     public boolean isMainMapFollowMeEnabled() {

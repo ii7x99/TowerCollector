@@ -89,6 +89,7 @@ public class CollectorService extends Service {
 
     public static final String SERVICE_FULL_NAME = CollectorService.class.getCanonicalName();
     public static final String INTENT_KEY_START_INTENT_SOURCE = "start_intent_source";
+    public static final String INTENT_KEY_STARTED_BY_CAR = "started_by_car";
     public static final String BROADCAST_INTENT_STOP_SERVICE = SERVICE_FULL_NAME + ".CollectorStop";
     static final String INTENT_KEY_KEEP_SCREEN_ON_MODE = "CollectorKeepScreenOnMode";
     public static final int NOTIFICATION_ID = 'C';
@@ -255,6 +256,8 @@ public class CollectorService extends Service {
             keepScreenOnMode = KeepScreenOnMode.Disabled;
         Timber.d("onStartCommand(): Keep screen on mode: %s", keepScreenOnModeString);
         startIntentSource = (IntentSource) intent.getSerializableExtra(INTENT_KEY_START_INTENT_SOURCE);
+        // remember whether the car started this session, so disconnecting only stops sessions it started
+        MyApplication.getPreferencesProvider().setCollectorStartedByCar(intent.getBooleanExtra(INTENT_KEY_STARTED_BY_CAR, false));
         if (startIntentSource == null)
             startIntentSource = IntentSource.System;
         measurementUpdater.setMinDistanceAndInterval(transportMode.getDistance());
@@ -329,6 +332,7 @@ public class CollectorService extends Service {
             if (wakeLock != null && wakeLock.isHeld())
                 wakeLock.release();
         }
+        MyApplication.getPreferencesProvider().setCollectorStartedByCar(false);
         autoUploadScheduler.stop(MyApplication.getPreferencesProvider().isAutoUploadWhileCollectingEnabled());
         MyApplication.stopBackgroundTask(this);
         stopForeground(true);

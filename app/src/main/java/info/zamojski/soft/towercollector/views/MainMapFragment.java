@@ -62,6 +62,7 @@ import org.osmdroid.views.overlay.ScaleBarOverlay;
 import org.osmdroid.views.overlay.TilesOverlay;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -74,6 +75,8 @@ import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
 import info.zamojski.soft.towercollector.events.PrintMainWindowEvent;
 import info.zamojski.soft.towercollector.events.ShowLocationOnMapEvent;
 import info.zamojski.soft.towercollector.map.FollowMyLocationOverlay;
+import info.zamojski.soft.towercollector.map.OcidCellsDatabase;
+import info.zamojski.soft.towercollector.map.OcidCoverageOverlay;
 import info.zamojski.soft.towercollector.model.Boundaries;
 import info.zamojski.soft.towercollector.model.MapCell;
 import info.zamojski.soft.towercollector.model.MapMeasurement;
@@ -103,6 +106,9 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
     private ImageButton helpButton;
     private ImageButton shareButton;
     private RadiusMarkerClusterer markersOverlay;
+    private OcidCoverageOverlay coverageOverlay;
+    private static final int MAX_COVERAGE_CELLS = 4000;
+    private static final int MAX_OWN_CELLS = 3000;
     private Bitmap clusterIcon;
     private BackgroundMarkerLoaderTask backgroundMarkerLoaderTask;
     private boolean missedMapZoomScrollUpdates = false;
@@ -187,6 +193,9 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
         super.configureControls(view);
         reloadTheme();
         mainMapView = view.findViewById(R.id.main_map);
+        // gap map: drawn first so measurement markers stay on top
+        coverageOverlay = new OcidCoverageOverlay(getResources().getDisplayMetrics().density);
+        mainMapView.getOverlays().add(0, coverageOverlay);
         followMeButton = view.findViewById(R.id.main_map_follow_me_button);
         followMeButton.setOnLongClickListener(IMAGE_BUTTON_LONG_CLICK_LISTENER);
         myLocationButton = view.findViewById(R.id.main_map_my_location_button);
@@ -528,6 +537,9 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
         private final String INNER_TAG = MainMapFragment.class.getSimpleName() + "." + BackgroundMarkerLoaderTask.class.getSimpleName();
 
         private final BoundingBox boundingBox;
+        private final boolean coverageEnabled = MyApplication.getPreferencesProvider().isMainMapOcidCoverageEnabled();
+        private List<OcidCoverageOverlay.KnownCell> coverageKnownCells;
+        private List<GeoPoint> coverageNewCells;
 
         public BackgroundMarkerLoaderTask(BoundingBox boundingBox) {
             this.boundingBox = boundingBox;
@@ -545,6 +557,9 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
                         return null;
                     result.add(createMarker(m, stats.getSinceLocal()));
                 }
+                if (coverageEnabled && !isCancelled()) {
+                    loadCoverage(boundaries);
+                }
             } catch (Exception ex) {
                 Timber.tag(INNER_TAG).e(ex, "doInBackground(): Failed to load markers");
                 cancel(false);
@@ -558,10 +573,37 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
             return null;
         }
 
+        private void loadCoverage(Boundaries boundaries) {
+            OcidCellsDatabase ocidDb = OcidCellsDatabase.getInstance(MyApplication.getApplication());
+            coverageKnownCells = OcidCoverageOverlay.toKnownCells(ocidDb.getCellsInArea(boundaries, MAX_COVERAGE_CELLS));
+            coverageNewCells = new ArrayList<>();
+            java.util.Set<Integer> downloadedMccs = ocidDb.getDownloadedMccs();
+            if (downloadedMccs.isEmpty())
+                return; // without OpenCelliD data we can't tell which cells are new
+            List<long[]> ownCells = MeasurementsDatabase.getInstance(MyApplication.getApplication()).getServingCellsInArea(boundaries, MAX_OWN_CELLS);
+            android.database.sqlite.SQLiteStatement query = ocidDb.prepareContainsQuery();
+            try {
+                for (long[] cell : ownCells) {
+                    if (isCancelled())
+                        return;
+                    if (downloadedMccs.contains((int) cell[0]) && !ocidDb.containsCell(query, cell[0], cell[1], cell[2], cell[3])) {
+                        coverageNewCells.add(new GeoPoint(cell[4] / 1e6, cell[5] / 1e6));
+                    }
+                }
+            } finally {
+                query.close();
+            }
+        }
+
         @Override
         protected void onPostExecute(RadiusMarkerClusterer result) {
             if (!isCancelled() && result != null) {
                 displayMarkers(result);
+            }
+            if (!isCancelled() && coverageOverlay != null) {
+                coverageOverlay.setEnabled(coverageEnabled);
+                coverageOverlay.setData(coverageKnownCells, coverageNewCells);
+                mainMapView.invalidate();
             }
             lastLoadedBoundingBox = boundingBox;
             backgroundMarkerLoaderTask = null;

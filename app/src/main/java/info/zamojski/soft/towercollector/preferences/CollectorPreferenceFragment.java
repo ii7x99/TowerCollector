@@ -5,6 +5,22 @@
 package info.zamojski.soft.towercollector.preferences;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.content.Context;
+import android.content.Intent;
+import android.os.PowerManager;
+import android.provider.Settings;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.preference.MultiSelectListPreference;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import androidx.annotation.RequiresApi;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
@@ -39,6 +55,21 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
     private ListPreference collectorKeepScreenOnPreference;
     private ListPreference collectorLowBatteryActionPreference;
     private SwitchPreferenceCompat startCollectorAtBootPreference;
+    private SwitchPreferenceCompat carAutoCollectPreference;
+    private MultiSelectListPreference carDevicesPreference;
+    // the switch that asked for background permissions, unchecked again if they are denied
+    private SwitchPreferenceCompat pendingPermissionPreference;
+
+    private final ActivityResultLauncher<String> bluetoothPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    loadCarDevices();
+                    if (carDevicesPreference != null && carDevicesPreference.getEntries().length > 0)
+                        onDisplayPreferenceDialog(carDevicesPreference);
+                } else {
+                    Toast.makeText(getActivity(), R.string.preferences_car_auto_collect_bluetooth_denied, Toast.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -47,8 +78,12 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
         collectorKeepScreenOnPreference = findPreference(getString(R.string.preferences_collector_keep_screen_on_mode_key));
         collectorLowBatteryActionPreference = findPreference(getString(R.string.preferences_collector_low_battery_action_key));
         startCollectorAtBootPreference = findPreference(getString(R.string.preferences_start_collector_at_boot_key));
+        carAutoCollectPreference = findPreference(getString(R.string.preferences_car_auto_collect_enabled_key));
+        carDevicesPreference = findPreference(getString(R.string.preferences_car_auto_collect_devices_key));
+        pendingPermissionPreference = startCollectorAtBootPreference;
 
         setupCollectorAtBootPreference();
+        setupCarAutoCollectPreferences();
         setupNeighboringCellsDialog();
         setupCollectorKeepScreenOnDialog();
         setupNotifyMeasurementsCollectedDialog();
@@ -64,26 +99,126 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
                     Timber.d("onStartCollectorAtBootChangeListener(): Disabling start at boot");
                 } else {
                     Timber.d("onStartCollectorAtBootChangeListener(): Requesting permission");
-                    // For R+ apps, background permissions must be requested after foreground permissions are already granted
-                    if (GpsUtils.isBackgroundLocationPermissionHidden()
-                            && !PermissionUtils.hasPermissions(MyApplication.getApplication(), Manifest.permission.ACCESS_FINE_LOCATION)) {
-                        CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootWithPermissionCheck(CollectorPreferenceFragment.this);
-                        return true;
-                    }
-                    // NOTE: delegate the permission handling to generated method
-                    if (GpsUtils.isBackgroundLocationAware()) {
-                        if (PermissionUtils.isNotificationPermissionRequired()) {
-                            CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootApi33WithPermissionCheck(CollectorPreferenceFragment.this);
-                        } else {
-                            CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootApi29WithPermissionCheck(CollectorPreferenceFragment.this);
-                        }
-                    } else {
-                        CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootWithPermissionCheck(CollectorPreferenceFragment.this);
-                    }
+                    requestBackgroundCollectorPermissions(startCollectorAtBootPreference);
                 }
                 return true;
             }
         });
+    }
+
+    private void requestBackgroundCollectorPermissions(SwitchPreferenceCompat source) {
+        pendingPermissionPreference = source;
+        // For R+ apps, background permissions must be requested after foreground permissions are already granted
+        if (GpsUtils.isBackgroundLocationPermissionHidden()
+                && !PermissionUtils.hasPermissions(MyApplication.getApplication(), Manifest.permission.ACCESS_FINE_LOCATION)) {
+            CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootWithPermissionCheck(CollectorPreferenceFragment.this);
+            return;
+        }
+        // NOTE: delegate the permission handling to generated method
+        if (GpsUtils.isBackgroundLocationAware()) {
+            if (PermissionUtils.isNotificationPermissionRequired()) {
+                CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootApi33WithPermissionCheck(CollectorPreferenceFragment.this);
+            } else {
+                CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootApi29WithPermissionCheck(CollectorPreferenceFragment.this);
+            }
+        } else {
+            CollectorPreferenceFragmentPermissionsDispatcher.requestStartAtBootWithPermissionCheck(CollectorPreferenceFragment.this);
+        }
+    }
+
+    private void setupCarAutoCollectPreferences() {
+        carAutoCollectPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (Boolean.TRUE.equals(newValue)) {
+                Timber.d("onCarAutoCollectChangeListener(): Requesting permissions");
+                // same background location requirements as starting at boot
+                requestBackgroundCollectorPermissions(carAutoCollectPreference);
+            }
+            return true;
+        });
+        carDevicesPreference.setOnPreferenceClickListener(preference -> {
+            if (!hasBluetoothPermission()) {
+                bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT);
+                return true; // don't open the empty picker
+            }
+            loadCarDevices();
+            return false;
+        });
+        carDevicesPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+            @SuppressWarnings("unchecked")
+            Set<String> selected = (Set<String>) newValue;
+            updateCarDevicesSummary(selected);
+            if (!selected.isEmpty())
+                askForUnrestrictedBatteryIfNeeded();
+            return true;
+        });
+        loadCarDevices();
+    }
+
+    private boolean hasBluetoothPermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || PermissionUtils.hasPermission(MyApplication.getApplication(), Manifest.permission.BLUETOOTH_CONNECT);
+    }
+
+    @SuppressLint("MissingPermission") // checked by hasBluetoothPermission()
+    private void loadCarDevices() {
+        List<String> names = new ArrayList<>();
+        List<String> addresses = new ArrayList<>();
+        if (hasBluetoothPermission()) {
+            try {
+                BluetoothManager manager = (BluetoothManager) MyApplication.getApplication().getSystemService(Context.BLUETOOTH_SERVICE);
+                BluetoothAdapter adapter = manager != null ? manager.getAdapter() : null;
+                if (adapter != null) {
+                    for (BluetoothDevice device : adapter.getBondedDevices()) {
+                        String name = device.getName();
+                        names.add(name != null ? name : device.getAddress());
+                        addresses.add(device.getAddress());
+                    }
+                }
+            } catch (SecurityException ex) {
+                Timber.w(ex, "loadCarDevices(): Cannot read paired devices");
+            }
+        }
+        carDevicesPreference.setEntries(names.toArray(new CharSequence[0]));
+        carDevicesPreference.setEntryValues(addresses.toArray(new CharSequence[0]));
+        updateCarDevicesSummary(carDevicesPreference.getValues());
+    }
+
+    private void updateCarDevicesSummary(Set<String> selected) {
+        if (!hasBluetoothPermission()) {
+            carDevicesPreference.setSummary(R.string.preferences_car_auto_collect_devices_no_permission_summary);
+            return;
+        }
+        List<String> selectedNames = new ArrayList<>();
+        CharSequence[] entries = carDevicesPreference.getEntries();
+        CharSequence[] values = carDevicesPreference.getEntryValues();
+        for (int i = 0; i < values.length; i++) {
+            if (selected.contains(values[i].toString()))
+                selectedNames.add(entries[i].toString());
+        }
+        if (selectedNames.isEmpty()) {
+            carDevicesPreference.setSummary(R.string.preferences_car_auto_collect_devices_none_summary);
+        } else {
+            carDevicesPreference.setSummary(android.text.TextUtils.join(", ", selectedNames));
+        }
+    }
+
+    private void askForUnrestrictedBatteryIfNeeded() {
+        PowerManager powerManager = (PowerManager) MyApplication.getApplication().getSystemService(Context.POWER_SERVICE);
+        if (powerManager == null || powerManager.isIgnoringBatteryOptimizations(MyApplication.getApplication().getPackageName()))
+            return;
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.preferences_car_auto_collect_battery_title)
+                .setMessage(R.string.preferences_car_auto_collect_battery_message)
+                .setCancelable(true)
+                .setPositiveButton(R.string.dialog_settings, (dialog, which) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                    } catch (Exception ex) {
+                        PermissionUtils.openAppSettings(MyApplication.getApplication());
+                    }
+                })
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show();
     }
 
     private void setupHideCollectorNotificationAvailability() {
@@ -102,8 +237,14 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
         // set summaries
         setupListPreferenceSummary(collectorKeepScreenOnPreference, R.string.preferences_collector_keep_screen_on_summary);
         setupListPreferenceSummary(collectorLowBatteryActionPreference, R.string.preferences_collector_low_battery_action_summary);
+        loadCarDevices();
+        if (carAutoCollectPreference.isChecked() && GpsUtils.isBackgroundLocationAware() && !PermissionUtils.hasPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+            carAutoCollectPreference.setChecked(false);
+            Toast.makeText(getActivity(), R.string.permission_collector_denied_background_location_message, Toast.LENGTH_LONG).show();
+        }
         if (startCollectorAtBootPreference.isChecked() && GpsUtils.isBackgroundLocationAware() && !PermissionUtils.hasPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
             startCollectorAtBootPreference.setChecked(false);
+            pendingPermissionPreference = startCollectorAtBootPreference;
             if (GpsUtils.isBackgroundLocationPermissionHidden()) {
                 if (GpsUtils.isBackgroundLocationAware()) {
                     if (PermissionUtils.isNotificationPermissionRequired()) {
@@ -238,7 +379,7 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
     }
 
     private void onStartAtBootPermissionDeniedInternal() {
-        startCollectorAtBootPreference.setChecked(false);
+        pendingPermissionPreference.setChecked(false);
         Toast.makeText(getActivity(), R.string.permission_collector_denied_message, Toast.LENGTH_LONG).show();
     }
 
@@ -260,7 +401,7 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
     }
 
     void onStartAtBootNeverAskAgainInternal() {
-        startCollectorAtBootPreference.setChecked(false);
+        pendingPermissionPreference.setChecked(false);
         String message = getString(GpsUtils.isBackgroundLocationAware() ? R.string.permission_collector_never_ask_again_background_location_api29_message : R.string.permission_collector_never_ask_again_message);
         new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.permission_denied)
