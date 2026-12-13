@@ -80,6 +80,8 @@ android {
     buildTypes {
         debug {
             versionNameSuffix "-debug"
+            // separate app id so this build installs next to the official TowerCollector
+            applicationIdSuffix ".dev"
         }
         release {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
