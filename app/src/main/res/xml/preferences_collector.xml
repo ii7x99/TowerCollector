@@ -71,6 +71,29 @@
             app:summary="@string/preferences_collector_low_battery_action_summary"
             app:title="@string/preferences_collector_low_battery_action_title" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_smart_sampling_default_value"
+            app:key="@string/preferences_smart_sampling_key"
+            app:summaryOff="@string/preferences_smart_sampling_off_summary"
+            app:summaryOn="@string/preferences_smart_sampling_on_summary"
+            app:title="@string/preferences_smart_sampling_title" />
+
+        <ListPreference
+            app:defaultValue="@string/preferences_collector_max_gps_accuracy_default_value"
+            app:entries="@array/preferences_collector_max_gps_accuracy_entries_labels"
+            app:entryValues="@array/preferences_collector_max_gps_accuracy_entries_values"
+            app:key="@string/preferences_collector_max_gps_accuracy_key"
+            app:title="@string/preferences_collector_max_gps_accuracy_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="@string/preferences_network_mode_reminder_default_value"
+            app:entries="@array/preferences_network_mode_reminder_entries_labels"
+            app:entryValues="@array/preferences_network_mode_reminder_entries_values"
+            app:key="@string/preferences_network_mode_reminder_key"
+            app:title="@string/preferences_network_mode_reminder_title"
+            app:useSimpleSummaryProvider="true" />
+
         <SeekBarPreference
             android:max="@integer/preferences_collector_frequency_throttling_max_value"
             app:allowDividerBelow="true"

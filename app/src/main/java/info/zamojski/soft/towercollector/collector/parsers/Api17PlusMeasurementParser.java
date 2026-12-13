@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import info.zamojski.soft.towercollector.MyApplication;
+import info.zamojski.soft.towercollector.collector.SmartSampling;
 import info.zamojski.soft.towercollector.collector.ParseResult;
 import info.zamojski.soft.towercollector.collector.converters.CellIdentityConverter;
 import info.zamojski.soft.towercollector.collector.converters.CellSignalConverter;
@@ -70,8 +71,21 @@ public class Api17PlusMeasurementParser extends MeasurementParser {
         removeDuplicatedCells(cells);
         // remove invalid cells
         removeInvalidCells(cells);
-        // if the same cell check distance condition, otherwise accept
-        if (lastSavedMeasurement != null && lastSavedLocation != null && !conditionsValidator.isMinDistanceSatisfied(lastSavedLocation, location, minDistance)) {
+        // smart sampling: spacing depends on how well OpenCelliD knows the serving cells
+        List<Cell> currentMainCells = new ArrayList<>();
+        for (CellInfo cell : cells) {
+            if (cell != null && cell.isRegistered()) {
+                try {
+                    currentMainCells.add(cellIdentityConverter.convert(cell));
+                } catch (Exception ex) {
+                    Timber.d(ex, "parse(): Cannot convert main cell for smart sampling");
+                }
+            }
+        }
+        minDistance = SmartSampling.getMinDistance(minDistance, currentMainCells);
+        // if the same cell check distance condition, otherwise accept (GPS drift while parked doesn't count as distance)
+        if (lastSavedMeasurement != null && lastSavedLocation != null
+                && (!conditionsValidator.isMinDistanceSatisfied(lastSavedLocation, location, minDistance) || SmartSampling.isStationary(location))) {
             List<String> lastMeasurementsCellKeys = new ArrayList<>();
             for (Cell lastCell : lastSavedMeasurement.getCells()) {
                 lastMeasurementsCellKeys.add(cellIdentityConverter.createCellKey(lastCell));

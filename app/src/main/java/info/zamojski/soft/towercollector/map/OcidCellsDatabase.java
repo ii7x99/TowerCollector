@@ -132,6 +132,25 @@ public class OcidCellsDatabase {
     }
 
     /**
+     * Prepared statement for {@link #getSamples}; close it when done.
+     */
+    public SQLiteStatement prepareSamplesQuery() {
+        return helper.getReadableDatabase().compileStatement("SELECT COALESCE(MAX(samples), -1) FROM " + TABLE_CELLS
+                + " WHERE mcc = ? AND mnc = ? AND area = ? AND cell = ?");
+    }
+
+    /**
+     * @return OpenCelliD sample count for the cell, or -1 when OpenCelliD doesn't know it
+     */
+    public long getSamples(SQLiteStatement query, long mcc, long mnc, long area, long cell) {
+        query.bindLong(1, mcc);
+        query.bindLong(2, mnc);
+        query.bindLong(3, area);
+        query.bindLong(4, cell);
+        return query.simpleQueryForLong();
+    }
+
+    /**
      * Countries (MCCs) that have been downloaded - only cells of these can be called "new".
      */
     public Set<Integer> getDownloadedMccs() {

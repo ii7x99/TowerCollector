@@ -96,6 +96,7 @@ public class OcidCellsDownloadWorker extends Worker {
                 results.add("MCC " + mcc + ": " + ex.getMessage());
             }
         }
+        info.zamojski.soft.towercollector.collector.SmartSampling.invalidate(); // new data changes which cells are "new"
         EventBus.getDefault().post(new PrintMainWindowEvent()); // refresh the map
         String summary = android.text.TextUtils.join("\n", results);
         return anySuccess ? Result.success(message(summary)) : Result.failure(message(summary));

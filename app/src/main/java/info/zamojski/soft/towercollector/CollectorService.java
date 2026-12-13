@@ -73,6 +73,7 @@ import info.zamojski.soft.towercollector.events.GpsStatusChangedEvent;
 import info.zamojski.soft.towercollector.events.MeasurementProcessedEvent;
 import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
 import info.zamojski.soft.towercollector.uploader.AutoUploadScheduler;
+import info.zamojski.soft.towercollector.collector.NetworkModeReminder;
 import info.zamojski.soft.towercollector.events.SystemTimeChangedEvent;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -147,6 +148,7 @@ public class CollectorService extends Service {
 
     private IntentSource startIntentSource = IntentSource.System;
     private final AutoUploadScheduler autoUploadScheduler = new AutoUploadScheduler();
+    private NetworkModeReminder networkModeReminder;
     private int apiVersionUsed;
 
     private boolean isCreatedSuccessfully = false;
@@ -231,6 +233,11 @@ public class CollectorService extends Service {
         registerReceiver(locationModeOrProvidersChanged, new IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION));
     }
 
+    // worst GPS accuracy (in meters) a reading may have; user setting, default matches the original 40 m
+    private float getRequiredAccuracy() {
+        return MyApplication.getPreferencesProvider().getCollectorMaxGpsAccuracy();
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
@@ -261,7 +268,7 @@ public class CollectorService extends Service {
         if (startIntentSource == null)
             startIntentSource = IntentSource.System;
         measurementUpdater.setMinDistanceAndInterval(transportMode.getDistance());
-        locationValidator = new LocationValidator(transportMode.getAccuracy());
+        locationValidator = new LocationValidator(getRequiredAccuracy());
         // listen for RSSI (ASU) and cell change
         periodicalPhoneStateListener = new Timer();
         try {
@@ -301,6 +308,10 @@ public class CollectorService extends Service {
 
         // upload new cells periodically without stopping the collector (if enabled in upload settings)
         autoUploadScheduler.start();
+        // remind to switch 2G/3G/4G/5G so other generations' cells get recorded too
+        if (networkModeReminder == null)
+            networkModeReminder = new NetworkModeReminder(this);
+        networkModeReminder.start();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             CollectorQuickSettingsTileService.requestTileUpdate(true);
@@ -332,6 +343,8 @@ public class CollectorService extends Service {
             if (wakeLock != null && wakeLock.isHeld())
                 wakeLock.release();
         }
+        if (networkModeReminder != null)
+            networkModeReminder.stop();
         MyApplication.getPreferencesProvider().setCollectorStartedByCar(false);
         autoUploadScheduler.stop(MyApplication.getPreferencesProvider().isAutoUploadWhileCollectingEnabled());
         MyApplication.stopBackgroundTask(this);
@@ -433,7 +446,7 @@ public class CollectorService extends Service {
     private void registerApi17PhoneStateListener() {
         Timber.d("registerApi17PhoneStateListener(): Registering API 17 phone state listener");
         boolean collectNeighboringCells = MyApplication.getPreferencesProvider().getCollectNeighboringCells();
-        measurementParser = new MeasurementParserFactory().CreateApi17Parser(transportMode.getAccuracy(), collectNeighboringCells);
+        measurementParser = new MeasurementParserFactory().CreateApi17Parser(getRequiredAccuracy(), collectNeighboringCells);
         getMeasurementParserHandler().post(measurementParser);
         int telephonyManagerIndex = 0;
         for (TelephonyTriple telephonyTriple : telephonyTriples) {
@@ -545,7 +558,7 @@ public class CollectorService extends Service {
     private void registerApi1PhoneStateListener() {
         Timber.d("registerApi1PhoneStateListener(): Registering API 1 phone state listener");
         boolean collectNeighboringCells = MyApplication.getPreferencesProvider().getCollectNeighboringCells();
-        measurementParser = new MeasurementParserFactory().CreateApi1Parser(transportMode.getAccuracy(), collectNeighboringCells);
+        measurementParser = new MeasurementParserFactory().CreateApi1Parser(getRequiredAccuracy(), collectNeighboringCells);
         getMeasurementParserHandler().post(measurementParser);
         TelephonyTriple telephonyTriple = telephonyTriples.get(0);
         TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
@@ -622,7 +635,7 @@ public class CollectorService extends Service {
             return;
         }
         boolean collectNeighboringCells = MyApplication.getPreferencesProvider().getCollectNeighboringCells();
-        measurementParser = new MeasurementParserFactory().CreateNetMonsterParser(transportMode.getAccuracy(), collectNeighboringCells);
+        measurementParser = new MeasurementParserFactory().CreateNetMonsterParser(getRequiredAccuracy(), collectNeighboringCells);
         getMeasurementParserHandler().post(measurementParser);
 
         final INetMonster finalNetMonster = netMonster;

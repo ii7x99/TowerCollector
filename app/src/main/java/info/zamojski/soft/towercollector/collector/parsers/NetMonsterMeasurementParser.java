@@ -19,6 +19,7 @@ import java.util.Set;
 import cz.mroczis.netmonster.core.model.cell.ICell;
 import cz.mroczis.netmonster.core.model.connection.PrimaryConnection;
 import info.zamojski.soft.towercollector.MyApplication;
+import info.zamojski.soft.towercollector.collector.SmartSampling;
 import info.zamojski.soft.towercollector.collector.ParseResult;
 import info.zamojski.soft.towercollector.collector.converters.NetMonsterCellConverter;
 import info.zamojski.soft.towercollector.collector.converters.NetMonsterSignalConverter;
@@ -70,8 +71,21 @@ public class NetMonsterMeasurementParser extends MeasurementParser {
         removeDuplicatedCells(cells);
         // remove invalid cells
         removeInvalidCells(cells);
-        // if the same cell check distance condition, otherwise accept
-        if (lastSavedMeasurement != null && lastSavedLocation != null && !conditionsValidator.isMinDistanceSatisfied(lastSavedLocation, location, minDistance)) {
+        // smart sampling: spacing depends on how well OpenCelliD knows the serving cells
+        List<Cell> currentMainCells = new ArrayList<>();
+        for (ICell cell : cells) {
+            if (cell != null && cell.getConnectionStatus() instanceof PrimaryConnection) {
+                try {
+                    currentMainCells.add(cellConverter.convert(cell));
+                } catch (Exception ex) {
+                    Timber.d(ex, "parse(): Cannot convert main cell for smart sampling");
+                }
+            }
+        }
+        minDistance = SmartSampling.getMinDistance(minDistance, currentMainCells);
+        // if the same cell check distance condition, otherwise accept (GPS drift while parked doesn't count as distance)
+        if (lastSavedMeasurement != null && lastSavedLocation != null
+                && (!conditionsValidator.isMinDistanceSatisfied(lastSavedLocation, location, minDistance) || SmartSampling.isStationary(location))) {
             List<String> lastMeasurementsCellKeys = new ArrayList<>();
             for (Cell lastCell : lastSavedMeasurement.getCells()) {
                 lastMeasurementsCellKeys.add(cellConverter.createCellKey(lastCell));

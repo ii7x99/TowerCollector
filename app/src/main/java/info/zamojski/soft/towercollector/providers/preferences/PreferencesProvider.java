@@ -236,6 +236,32 @@ public class PreferencesProvider {
         return value;
     }
 
+    public boolean isSmartSamplingEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_smart_sampling_key, R.bool.preferences_smart_sampling_default_value);
+    }
+
+    public float getCollectorMaxGpsAccuracy() {
+        return parsePositiveInt(stringPreferenceProvider.getPreference(R.string.preferences_collector_max_gps_accuracy_key, R.string.preferences_collector_max_gps_accuracy_default_value), 40);
+    }
+
+    public int getNetworkModeReminderIntervalMinutes() {
+        String value = stringPreferenceProvider.getPreference(R.string.preferences_network_mode_reminder_key, R.string.preferences_network_mode_reminder_default_value);
+        try {
+            return Math.max(0, Integer.parseInt(value.trim()));
+        } catch (Exception ex) {
+            return 30;
+        }
+    }
+
+    private static int parsePositiveInt(String value, int fallback) {
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            return parsed > 0 ? parsed : fallback;
+        } catch (Exception ex) {
+            return fallback;
+        }
+    }
+
     public boolean isCarAutoCollectEnabled() {
         return booleanPreferenceProvider.getPreference(R.string.preferences_car_auto_collect_enabled_key, R.bool.preferences_car_auto_collect_enabled_default_value);
     }

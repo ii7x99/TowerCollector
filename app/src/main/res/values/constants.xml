@@ -51,6 +51,24 @@
     <string name="preferences_car_auto_collect_devices_key" translatable="false">car_auto_collect_devices</string>
     <string name="preferences_collector_started_by_car_key" translatable="false">collector_started_by_car</string>
     <bool name="preferences_collector_started_by_car_default_value" translatable="false">false</bool>
+    <string name="preferences_smart_sampling_key" translatable="false">smart_sampling_enabled</string>
+    <bool name="preferences_smart_sampling_default_value" translatable="false">true</bool>
+    <string name="preferences_collector_max_gps_accuracy_key" translatable="false">collector_max_gps_accuracy</string>
+    <string name="preferences_collector_max_gps_accuracy_default_value" translatable="false">40</string>
+    <string-array name="preferences_collector_max_gps_accuracy_entries_values" translatable="false">
+        <item>15</item>
+        <item>25</item>
+        <item>40</item>
+        <item>60</item>
+    </string-array>
+    <string name="preferences_network_mode_reminder_key" translatable="false">network_mode_reminder_interval</string>
+    <string name="preferences_network_mode_reminder_default_value" translatable="false">30</string>
+    <string-array name="preferences_network_mode_reminder_entries_values" translatable="false">
+        <item>0</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
     <bool name="preferences_auto_upload_wifi_only_default_value" translatable="false">false</bool>
 
     <string name="preferences_enabled_export_types_key" translatable="false">enabled_export_types</string>

@@ -341,6 +341,27 @@
     <string name="preferences_auto_upload_wifi_only_title">Auto upload on Wi-Fi only</string>
     <string name="preferences_auto_upload_wifi_only_on_summary">Uploads wait until an unmetered connection is available.</string>
     <string name="preferences_auto_upload_wifi_only_off_summary">Uploads use any available connection, including mobile data.</string>
+    <string name="preferences_smart_sampling_title">Smart sampling</string>
+    <string name="preferences_smart_sampling_on_summary">Readings every 20 m near cells new to OpenCelliD and every 100 m near cells it knows well (needs the gap map download). GPS drift while parked is ignored.</string>
+    <string name="preferences_smart_sampling_off_summary">A reading every 50 m or when the serving cell changes.</string>
+    <string name="preferences_collector_max_gps_accuracy_title">GPS accuracy required</string>
+    <string-array name="preferences_collector_max_gps_accuracy_entries_labels">
+        <item>Very strict (15 m)</item>
+        <item>Strict (25 m)</item>
+        <item>Normal (40 m)</item>
+        <item>Relaxed (60 m)</item>
+    </string-array>
+    <string name="preferences_network_mode_reminder_title">Network mode reminder</string>
+    <string-array name="preferences_network_mode_reminder_entries_labels">
+        <item>Off</item>
+        <item>After 15 minutes on one network type</item>
+        <item>After 30 minutes on one network type</item>
+        <item>After 1 hour on one network type</item>
+    </string-array>
+    <string name="network_mode_reminder_title">Switch network type?</string>
+    <string name="network_mode_reminder_from_5g">You\'ve been on %1$s for %2$d min. Switch to 4G or 3G/2G for a few minutes to record those cells too. Tap to open network settings.</string>
+    <string name="network_mode_reminder_from_4g">You\'ve been on %1$s for %2$d min. Switch to 3G or 2G for a few minutes to record those cells too. Tap to open network settings.</string>
+    <string name="network_mode_reminder_from_legacy">You\'ve been on %1$s for %2$d min. Switch back to 4G/5G to record those cells too. Tap to open network settings.</string>
     <string name="preferences_car_auto_collect_enabled_title">Collect automatically in the car</string>
     <string name="preferences_car_auto_collect_enabled_on_summary">Collecting starts when the phone connects to a selected Bluetooth device and stops 1 minute after it disconnects.</string>
     <string name="preferences_car_auto_collect_enabled_off_summary">Start and stop collecting manually.</string>
