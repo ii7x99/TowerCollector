@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="8dp">
+
+    <EditText
+        android:id="@+id/set_pin_first"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/app_lock_set_pin_hint"
+        android:inputType="numberPassword"
+        android:maxLength="16" />
+
+    <EditText
+        android:id="@+id/set_pin_confirm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/app_lock_confirm_pin_hint"
+        android:inputType="numberPassword"
+        android:maxLength="16" />
+
+</LinearLayout>

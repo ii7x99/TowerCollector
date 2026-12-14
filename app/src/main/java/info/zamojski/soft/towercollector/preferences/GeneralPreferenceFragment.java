@@ -5,6 +5,12 @@
 package info.zamojski.soft.towercollector.preferences;
 
 import android.content.SharedPreferences;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,12 +24,15 @@ import androidx.preference.SwitchPreferenceCompat;
 import info.zamojski.soft.towercollector.BuildConfig;
 import info.zamojski.soft.towercollector.MyApplication;
 import info.zamojski.soft.towercollector.R;
+import info.zamojski.soft.towercollector.security.AppLockManager;
 import info.zamojski.soft.towercollector.utils.StorageUtils;
 import timber.log.Timber;
 
 public class GeneralPreferenceFragment extends DialogEnabledPreferenceFragment implements OnSharedPreferenceChangeListener {
 
     private PreferenceScreen changeStorageLocationPreference;
+    private SwitchPreferenceCompat appLockEnabledPreference;
+    private Preference appLockSetPinPreference;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -31,8 +40,69 @@ public class GeneralPreferenceFragment extends DialogEnabledPreferenceFragment i
 
         changeStorageLocationPreference = findPreference(getString(R.string.preferences_change_storage_location_key));
 
+        appLockEnabledPreference = findPreference(getString(R.string.preferences_app_lock_enabled_key));
+        appLockSetPinPreference = findPreference(getString(R.string.preferences_app_lock_set_pin_key));
+
         setupUsageStatisticsAvailability();
         setupChangeStorageLocation();
+        setupAppLock();
+    }
+
+    private void setupAppLock() {
+        updateAppLockSummaries();
+        appLockSetPinPreference.setOnPreferenceClickListener(preference -> {
+            showSetPinDialog();
+            return true;
+        });
+        appLockEnabledPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+            boolean enable = Boolean.TRUE.equals(newValue);
+            if (enable && !AppLockManager.isPinSet()) {
+                // can't enable without a PIN - prompt to set one, keep the switch off for now
+                Toast.makeText(getActivity(), R.string.app_lock_pin_needed_first, Toast.LENGTH_LONG).show();
+                showSetPinDialog();
+                return false;
+            }
+            if (!enable) {
+                AppLockManager.relock();
+            }
+            return true;
+        });
+    }
+
+    private void updateAppLockSummaries() {
+        appLockSetPinPreference.setSummary(AppLockManager.isPinSet()
+                ? R.string.preferences_app_lock_set_pin_summary_set
+                : R.string.preferences_app_lock_set_pin_summary_unset);
+    }
+
+    private void showSetPinDialog() {
+        View view = LayoutInflater.from(getActivity()).inflate(R.layout.dialog_set_pin, null);
+        EditText first = view.findViewById(R.id.set_pin_first);
+        EditText confirm = view.findViewById(R.id.set_pin_confirm);
+        AlertDialog dialog = new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.preferences_app_lock_set_pin_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String pin = first.getText().toString().trim();
+            String repeat = confirm.getText().toString().trim();
+            if (pin.length() < 4) {
+                first.setError(getString(R.string.app_lock_pin_too_short));
+                return;
+            }
+            if (!pin.equals(repeat)) {
+                confirm.setError(getString(R.string.app_lock_pin_mismatch));
+                return;
+            }
+            if (AppLockManager.setPin(pin)) {
+                Toast.makeText(getActivity(), R.string.app_lock_pin_saved, Toast.LENGTH_SHORT).show();
+                updateAppLockSummaries();
+                dialog.dismiss();
+            }
+        }));
+        dialog.show();
     }
 
     @Override

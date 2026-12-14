@@ -584,4 +584,22 @@
     <string name="preferences_t0st_contributor_anonymous_title">Anonymous contribution</string>
     <string name="preferences_t0st_contributor_anonymous_on_summary">The anonymous contribution will be used.</string>
     <string name="preferences_t0st_contributor_anonymous_off_summary">The contributor name will be used.</string>
+    <string name="preferences_category_app_lock_title">App lock</string>
+    <string name="preferences_app_lock_enabled_title">Lock the app with a PIN</string>
+    <string name="preferences_app_lock_enabled_on_summary">A PIN is required to open the app. Protects your data from others using this phone.</string>
+    <string name="preferences_app_lock_enabled_off_summary">Anyone can open the app.</string>
+    <string name="preferences_app_lock_set_pin_title">Set or change PIN</string>
+    <string name="preferences_app_lock_set_pin_summary_set">A PIN is set. Tap to change it.</string>
+    <string name="preferences_app_lock_set_pin_summary_unset">No PIN set yet. Tap to choose one.</string>
+    <string name="app_lock_prompt">Enter your PIN</string>
+    <string name="app_lock_pin_hint">PIN</string>
+    <string name="app_lock_unlock_button">Unlock</string>
+    <string name="app_lock_wrong_pin">Wrong PIN, try again.</string>
+    <string name="app_lock_too_many_attempts">Too many attempts. Wait a moment and try again.</string>
+    <string name="app_lock_set_pin_hint">New PIN (at least 4 digits)</string>
+    <string name="app_lock_confirm_pin_hint">Repeat PIN</string>
+    <string name="app_lock_pin_too_short">PIN must be at least 4 digits.</string>
+    <string name="app_lock_pin_mismatch">The two PINs do not match.</string>
+    <string name="app_lock_pin_saved">PIN saved.</string>
+    <string name="app_lock_pin_needed_first">Set a PIN first to enable the lock.</string>
 </resources>

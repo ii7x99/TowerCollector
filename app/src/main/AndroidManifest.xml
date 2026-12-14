@@ -82,6 +82,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".AppLockActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true" />
+
+        <activity
             android:name=".PreferencesActivity"
             android:exported="false"
             android:label="@string/app_title_preferences"

@@ -282,4 +282,7 @@
     <string name="preferences_t0st_contributor_name_key" translatable="false">t0st_contributor_name</string>
     <string name="preferences_about_t0st_project_key" translatable="false">about_t0st</string>
 
+    <string name="preferences_app_lock_enabled_key" translatable="false">app_lock_enabled</string>
+    <bool name="preferences_app_lock_enabled_default_value" translatable="false">false</bool>
+    <string name="preferences_app_lock_set_pin_key" translatable="false">app_lock_set_pin</string>
 </resources>

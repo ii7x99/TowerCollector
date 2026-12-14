@@ -77,6 +77,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import info.zamojski.soft.towercollector.analytics.IntentSource;
+import info.zamojski.soft.towercollector.security.AppLockManager;
 import info.zamojski.soft.towercollector.broadcast.AirplaneModeBroadcastReceiver;
 import info.zamojski.soft.towercollector.broadcast.BatterySaverBroadcastReceiver;
 import info.zamojski.soft.towercollector.controls.ManagedChangelogDialogFragment;
@@ -172,6 +173,7 @@ public class MainActivity extends AppCompatActivity
     private View activityView;
 
     private boolean isFirstStart = true;
+    private boolean lockScreenShown = false;
 
     private boolean isInUseForWhile = false;
 
@@ -305,6 +307,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onStart() {
         super.onStart();
+        if (AppLockManager.isLockedNow()) {
+            if (!lockScreenShown) {
+                lockScreenShown = true;
+                startActivity(new Intent(this, AppLockActivity.class));
+            }
+        } else {
+            lockScreenShown = false;
+        }
         Timber.d("onStart(): Binding to service");
         isCollectorServiceRunning.set(MyApplication.isBackgroundTaskRunning(CollectorService.class));
         if (isCollectorServiceRunning.get()) {
@@ -327,6 +337,9 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onStop() {
         super.onStop();
+        AppLockManager.onEnterBackground();
+        // re-evaluate the lock next time the window comes forward
+        lockScreenShown = false;
         EventBus.getDefault().unregister(this);
     }
 
