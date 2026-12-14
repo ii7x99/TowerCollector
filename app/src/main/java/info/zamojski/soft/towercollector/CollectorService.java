@@ -74,6 +74,7 @@ import info.zamojski.soft.towercollector.events.MeasurementProcessedEvent;
 import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
 import info.zamojski.soft.towercollector.uploader.AutoUploadScheduler;
 import info.zamojski.soft.towercollector.collector.NetworkModeReminder;
+import info.zamojski.soft.towercollector.collector.NewCellAlerter;
 import info.zamojski.soft.towercollector.events.SystemTimeChangedEvent;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -149,6 +150,7 @@ public class CollectorService extends Service {
     private IntentSource startIntentSource = IntentSource.System;
     private final AutoUploadScheduler autoUploadScheduler = new AutoUploadScheduler();
     private NetworkModeReminder networkModeReminder;
+    private NewCellAlerter newCellAlerter;
     private int apiVersionUsed;
 
     private boolean isCreatedSuccessfully = false;
@@ -312,6 +314,10 @@ public class CollectorService extends Service {
         if (networkModeReminder == null)
             networkModeReminder = new NetworkModeReminder(this);
         networkModeReminder.start();
+        // alert when a serving cell isn't in OpenCelliD yet
+        if (newCellAlerter == null)
+            newCellAlerter = new NewCellAlerter(this);
+        newCellAlerter.start();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             CollectorQuickSettingsTileService.requestTileUpdate(true);
@@ -345,6 +351,8 @@ public class CollectorService extends Service {
         }
         if (networkModeReminder != null)
             networkModeReminder.stop();
+        if (newCellAlerter != null)
+            newCellAlerter.stop();
         MyApplication.getPreferencesProvider().setCollectorStartedByCar(false);
         autoUploadScheduler.stop(MyApplication.getPreferencesProvider().isAutoUploadWhileCollectingEnabled());
         MyApplication.stopBackgroundTask(this);

@@ -602,4 +602,20 @@
     <string name="app_lock_pin_mismatch">The two PINs do not match.</string>
     <string name="app_lock_pin_saved">PIN saved.</string>
     <string name="app_lock_pin_needed_first">Set a PIN first to enable the lock.</string>
+    <string name="preferences_category_new_cell_alert_title">New-cell alerts</string>
+    <string name="preferences_new_cell_alert_enabled_title">Alert on cells new to OpenCelliD</string>
+    <string name="preferences_new_cell_alert_enabled_on_summary">Notifies and shows a running count when you reach a cell OpenCelliD does not have yet. Needs the gap map download.</string>
+    <string name="preferences_new_cell_alert_enabled_off_summary">No alerts for new cells.</string>
+    <string name="preferences_new_cell_alert_vibrate_title">Vibrate on a new cell</string>
+    <string name="new_cell_alert_title">New cell found</string>
+    <string name="new_cell_alert_text">%1$d new cells this session</string>
+    <string name="preferences_category_backup_title">Backup</string>
+    <string name="preferences_database_backup_enabled_title">Automatic daily backup</string>
+    <string name="preferences_database_backup_enabled_on_summary">Saves a daily CSV snapshot of your database to the app\'s files folder, keeping the last 5.</string>
+    <string name="preferences_database_backup_enabled_off_summary">No automatic backups.</string>
+    <string name="preferences_database_backup_now_title">Back up now</string>
+    <string name="preferences_database_backup_running">Backing up…</string>
+    <string name="preferences_database_backup_never">Never backed up. Tap to back up now.</string>
+    <string name="preferences_database_backup_last">Last backup: %1$s · %2$,d measurements</string>
+    <string name="preferences_database_backup_location">Saved in: %1$s</string>
 </resources>

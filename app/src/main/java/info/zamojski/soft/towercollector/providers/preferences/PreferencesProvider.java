@@ -236,6 +236,31 @@ public class PreferencesProvider {
         return value;
     }
 
+    public boolean isDatabaseBackupEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_database_backup_enabled_key, R.bool.preferences_database_backup_enabled_default_value);
+    }
+
+    public void setLastBackup(long timeMillis, int count) {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(MyApplication.getApplication());
+        prefs.edit().putLong("database_backup_last_time", timeMillis).putInt("database_backup_last_count", count).apply();
+    }
+
+    public long getLastBackupTime() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(MyApplication.getApplication()).getLong("database_backup_last_time", 0);
+    }
+
+    public int getLastBackupCount() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(MyApplication.getApplication()).getInt("database_backup_last_count", 0);
+    }
+
+    public boolean isNewCellAlertEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_new_cell_alert_enabled_key, R.bool.preferences_new_cell_alert_enabled_default_value);
+    }
+
+    public boolean isNewCellAlertVibrateEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_new_cell_alert_vibrate_key, R.bool.preferences_new_cell_alert_vibrate_default_value);
+    }
+
     public boolean isSmartSamplingEnabled() {
         return booleanPreferenceProvider.getPreference(R.string.preferences_smart_sampling_key, R.bool.preferences_smart_sampling_default_value);
     }

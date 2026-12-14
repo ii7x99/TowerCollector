@@ -285,4 +285,11 @@
     <string name="preferences_app_lock_enabled_key" translatable="false">app_lock_enabled</string>
     <bool name="preferences_app_lock_enabled_default_value" translatable="false">false</bool>
     <string name="preferences_app_lock_set_pin_key" translatable="false">app_lock_set_pin</string>
+    <string name="preferences_new_cell_alert_enabled_key" translatable="false">new_cell_alert_enabled</string>
+    <bool name="preferences_new_cell_alert_enabled_default_value" translatable="false">true</bool>
+    <string name="preferences_new_cell_alert_vibrate_key" translatable="false">new_cell_alert_vibrate</string>
+    <bool name="preferences_new_cell_alert_vibrate_default_value" translatable="false">true</bool>
+    <string name="preferences_database_backup_enabled_key" translatable="false">database_backup_enabled</string>
+    <bool name="preferences_database_backup_enabled_default_value" translatable="false">false</bool>
+    <string name="preferences_database_backup_now_key" translatable="false">database_backup_now</string>
 </resources>

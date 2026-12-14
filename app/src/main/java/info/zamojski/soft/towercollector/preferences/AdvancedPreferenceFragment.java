@@ -13,6 +13,19 @@ import android.widget.Toast;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import androidx.preference.SwitchPreferenceCompat;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+
+import android.text.format.DateFormat;
+import android.widget.Toast;
+
+import java.io.File;
+import java.util.Date;
+
+import info.zamojski.soft.towercollector.files.BackupWorker;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
@@ -49,6 +62,7 @@ public class AdvancedPreferenceFragment extends DialogEnabledPreferenceFragment 
         setupDatabaseExport();
         setupPreferencesImport();
         setupPreferencesExport();
+        setupBackup();
     }
 
     private static final int ACTION_IMPORT_DATABASE = 1;
@@ -79,6 +93,67 @@ public class AdvancedPreferenceFragment extends DialogEnabledPreferenceFragment 
     private void setupPreferencesImport() {
         showConfirmationDialog(R.string.preferences_import_preferences_key, R.string.unsafe_operation_warning_title,
                 R.string.unsafe_operation_warning_message, ACTION_IMPORT_PREFERENCES);
+    }
+
+    private static final String UNIQUE_BACKUP_NOW = "database_backup_now";
+
+    private void setupBackup() {
+        SwitchPreferenceCompat enabled = findPreference(getString(R.string.preferences_database_backup_enabled_key));
+        if (enabled != null) {
+            enabled.setOnPreferenceChangeListener((preference, newValue) -> {
+                BackupWorker.schedule(MyApplication.getApplication(), Boolean.TRUE.equals(newValue));
+                return true;
+            });
+        }
+        Preference backupNow = findPreference(getString(R.string.preferences_database_backup_now_key));
+        if (backupNow == null)
+            return;
+        backupNow.setOnPreferenceClickListener(preference -> {
+            OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(BackupWorker.class)
+                    .addTag(BackupWorker.WORKER_TAG).build();
+            WorkManager.getInstance(MyApplication.getApplication())
+                    .enqueueUniqueWork(UNIQUE_BACKUP_NOW, ExistingWorkPolicy.KEEP, request);
+            return true;
+        });
+        WorkManager.getInstance(MyApplication.getApplication())
+                .getWorkInfosForUniqueWorkLiveData(UNIQUE_BACKUP_NOW)
+                .observe(this, infos -> {
+                    if (infos != null && !infos.isEmpty() && !infos.get(0).getState().isFinished()) {
+                        backupNow.setEnabled(false);
+                        backupNow.setSummary(R.string.preferences_database_backup_running);
+                    } else {
+                        backupNow.setEnabled(true);
+                        if (infos != null && !infos.isEmpty()) {
+                            WorkInfo info = infos.get(0);
+                            String message = info.getOutputData().getString(BackupWorker.OUTPUT_MESSAGE);
+                            if (message != null && info.getState() != WorkInfo.State.CANCELLED && !info.getId().equals(lastShownBackupId)) {
+                                lastShownBackupId = info.getId();
+                                Toast.makeText(MyApplication.getApplication(), message, Toast.LENGTH_LONG).show();
+                            }
+                        }
+                        updateBackupSummary();
+                    }
+                });
+        updateBackupSummary();
+    }
+
+    private java.util.UUID lastShownBackupId;
+
+    private void updateBackupSummary() {
+        Preference backupNow = findPreference(getString(R.string.preferences_database_backup_now_key));
+        if (backupNow == null)
+            return;
+        long last = MyApplication.getPreferencesProvider().getLastBackupTime();
+        if (last == 0) {
+            backupNow.setSummary(R.string.preferences_database_backup_never);
+            return;
+        }
+        int count = MyApplication.getPreferencesProvider().getLastBackupCount();
+        String when = DateFormat.getDateFormat(MyApplication.getApplication()).format(new Date(last))
+                + " " + DateFormat.getTimeFormat(MyApplication.getApplication()).format(new Date(last));
+        File dir = BackupWorker.getBackupDir(MyApplication.getApplication());
+        backupNow.setSummary(getString(R.string.preferences_database_backup_last, when, count)
+                + "\n" + getString(R.string.preferences_database_backup_location, dir.getAbsolutePath()));
     }
 
     @Override

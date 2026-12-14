@@ -44,7 +44,18 @@
             app:summary="@string/preferences_export_preferences_summary"
             app:title="@string/preferences_export_preferences_title" />
     </PreferenceCategory>
-    <PreferenceCategory app:title="@string/preferences_category_help_title">
+    <PreferenceCategory app:title="@string/preferences_category_backup_title">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_database_backup_enabled_default_value"
+            app:key="@string/preferences_database_backup_enabled_key"
+            app:summaryOff="@string/preferences_database_backup_enabled_off_summary"
+            app:summaryOn="@string/preferences_database_backup_enabled_on_summary"
+            app:title="@string/preferences_database_backup_enabled_title" />
+        <Preference
+            app:key="@string/preferences_database_backup_now_key"
+            app:title="@string/preferences_database_backup_now_title" />
+    </PreferenceCategory>
+        <PreferenceCategory app:title="@string/preferences_category_help_title">
         <PreferenceScreen
             app:key="@string/preferences_about_collector_api_version_key"
             app:summary="@string/preferences_about_collector_api_version_summary"
