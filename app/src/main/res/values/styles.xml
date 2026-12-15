@@ -2,14 +2,14 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <style name="LightAppTheme" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Brand Colors -->
-        <item name="colorPrimary">@color/snackbar_action_dark</item>
+        <!-- Brand Colors (Toctor gold) -->
+        <item name="colorPrimary">@color/brand_gold_light</item>
         <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorPrimaryContainer">#A7F5D9</item>
-        <item name="colorOnPrimaryContainer">#00201a</item>
-        <item name="colorSecondary">@color/snackbar_action_dark</item>
-        <item name="colorSecondaryContainer">#b3ebd5</item>
-        <item name="colorOnSecondaryContainer">#00201a</item>
+        <item name="colorPrimaryContainer">@color/brand_gold_container_light</item>
+        <item name="colorOnPrimaryContainer">#3A2A00</item>
+        <item name="colorSecondary">@color/brand_gold_light</item>
+        <item name="colorSecondaryContainer">@color/brand_gold_container_light</item>
+        <item name="colorOnSecondaryContainer">#3A2A00</item>
 
         <!-- Preferences M3 style -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
@@ -28,14 +28,14 @@
     </style>
 
     <style name="DarkAppTheme" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Brand Colors -->
-        <item name="colorPrimary">@color/snackbar_action_light</item>
-        <item name="colorOnPrimary">#003828</item>
-        <item name="colorPrimaryContainer">#005045</item>
-        <item name="colorOnPrimaryContainer">#A7F5D9</item>
-        <item name="colorSecondary">@color/snackbar_action_light</item>
-        <item name="colorSecondaryContainer">#005045</item>
-        <item name="colorOnSecondaryContainer">#b3ebd5</item>
+        <!-- Brand Colors (Toctor gold) -->
+        <item name="colorPrimary">@color/brand_gold_dark</item>
+        <item name="colorOnPrimary">#2A1E00</item>
+        <item name="colorPrimaryContainer">@color/brand_gold_container_dark</item>
+        <item name="colorOnPrimaryContainer">#F6E3B8</item>
+        <item name="colorSecondary">@color/brand_gold_dark</item>
+        <item name="colorSecondaryContainer">@color/brand_gold_container_dark</item>
+        <item name="colorOnSecondaryContainer">#F6E3B8</item>
 
         <!-- Preferences M3 style -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>

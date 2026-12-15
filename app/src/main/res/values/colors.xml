@@ -22,6 +22,11 @@
     <color name="dot_light">#aa000000</color>
     <color name="dot_dark">#aaffffff</color>
     <color name="ic_notification_background_color">@android:color/white</color>
+    <!-- Toctor brand (gold), matching the app logo -->
+    <color name="brand_gold_light">#FFB8872F</color>
+    <color name="brand_gold_dark">#FFD9B45A</color>
+    <color name="brand_gold_container_light">#FFF3E3C0</color>
+    <color name="brand_gold_container_dark">#FF4A3A12</color>
 
     <!-- Snackbar: inverse surface (dark) for LightAppTheme — makes it visually distinct -->
     <color name="snackbar_background_light">#FF323232</color>
