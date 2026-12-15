@@ -89,8 +89,9 @@ public class MyApplication extends Application {
         // make sure the periodic backup is registered after reboot/update if the user enabled it
         try {
             info.zamojski.soft.towercollector.files.BackupWorker.schedule(this, getPreferencesProvider().isDatabaseBackupEnabled());
+            info.zamojski.soft.towercollector.utils.HealthCheckWorker.schedule(this, getPreferencesProvider().isHealthCheckEnabled());
         } catch (Exception ex) {
-            Timber.w(ex, "onCreate(): Failed to schedule backup");
+            Timber.w(ex, "onCreate(): Failed to schedule background work");
         }
     }
 

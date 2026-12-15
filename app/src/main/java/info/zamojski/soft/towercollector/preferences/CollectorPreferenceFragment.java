@@ -84,6 +84,7 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
 
         setupCollectorAtBootPreference();
         setupCarAutoCollectPreferences();
+        setupHealthCheckPreference();
         setupNeighboringCellsDialog();
         setupCollectorKeepScreenOnDialog();
         setupNotifyMeasurementsCollectedDialog();
@@ -152,6 +153,16 @@ public class CollectorPreferenceFragment extends DialogEnabledPreferenceFragment
             return true;
         });
         loadCarDevices();
+    }
+
+    private void setupHealthCheckPreference() {
+        SwitchPreferenceCompat health = findPreference(getString(R.string.preferences_health_check_enabled_key));
+        if (health != null) {
+            health.setOnPreferenceChangeListener((preference, newValue) -> {
+                info.zamojski.soft.towercollector.utils.HealthCheckWorker.schedule(MyApplication.getApplication(), Boolean.TRUE.equals(newValue));
+                return true;
+            });
+        }
     }
 
     private boolean hasBluetoothPermission() {

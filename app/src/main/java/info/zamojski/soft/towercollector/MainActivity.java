@@ -78,6 +78,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import info.zamojski.soft.towercollector.analytics.IntentSource;
 import info.zamojski.soft.towercollector.security.AppLockManager;
+import info.zamojski.soft.towercollector.utils.HealthChecker;
 import info.zamojski.soft.towercollector.broadcast.AirplaneModeBroadcastReceiver;
 import info.zamojski.soft.towercollector.broadcast.BatterySaverBroadcastReceiver;
 import info.zamojski.soft.towercollector.controls.ManagedChangelogDialogFragment;
@@ -174,6 +175,7 @@ public class MainActivity extends AppCompatActivity
 
     private boolean isFirstStart = true;
     private boolean lockScreenShown = false;
+    private boolean healthCheckShown = false;
 
     private boolean isInUseForWhile = false;
 
@@ -315,6 +317,7 @@ public class MainActivity extends AppCompatActivity
         } else {
             lockScreenShown = false;
         }
+        maybeShowHealthWarnings();
         Timber.d("onStart(): Binding to service");
         isCollectorServiceRunning.set(MyApplication.isBackgroundTaskRunning(CollectorService.class));
         if (isCollectorServiceRunning.get()) {
@@ -423,6 +426,35 @@ public class MainActivity extends AppCompatActivity
         networkTypeMenu.setVisible(networkTypeAvailable);
         projectSupportMenu.setVisible(BuildConfig.PROJECT_SUPPORT_VISIBLE || isInUseForWhile);
         return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
+    private void maybeShowHealthWarnings() {
+        if (healthCheckShown || AppLockManager.isLockedNow() || !HealthChecker.isEnabled())
+            return;
+        new Thread(() -> {
+            final java.util.List<String> issues = HealthChecker.check(this);
+            if (issues.isEmpty() || isFinishing())
+                return;
+            runOnUiThread(() -> {
+                if (healthCheckShown || isFinishing())
+                    return;
+                healthCheckShown = true;
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.health_dialog_title)
+                        .setMessage(android.text.TextUtils.join("\n\n", issues))
+                        .setPositiveButton(R.string.health_dialog_open_settings, (d, w) -> {
+                            try {
+                                Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.fromParts("package", getPackageName(), null));
+                                startActivity(intent);
+                            } catch (Exception ignored) {
+                            }
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        }, "HealthCheck").start();
     }
 
     @Override

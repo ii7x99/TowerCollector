@@ -63,6 +63,13 @@
             app:persistent="true"
             app:title="@string/preferences_car_auto_collect_devices_title" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/preferences_health_check_enabled_default_value"
+            app:key="@string/preferences_health_check_enabled_key"
+            app:summaryOff="@string/preferences_health_check_enabled_off_summary"
+            app:summaryOn="@string/preferences_health_check_enabled_on_summary"
+            app:title="@string/preferences_health_check_enabled_title" />
+
         <info.zamojski.soft.towercollector.controls.HtmlSummaryListPreference
             app:defaultValue="@string/preferences_collector_low_battery_action_default_value"
             app:entries="@array/preferences_collector_low_battery_action_entries_labels"

@@ -639,4 +639,18 @@
     <string name="main_stats_signal_value_format">%1$d dBm · %2$,d</string>
     <string name="main_stats_signal_distance_hint">Download OpenCelliD cells (Map settings) to see signal versus distance from the tower.</string>
     <string name="main_stats_none">—</string>
+    <string name="preferences_health_check_enabled_title">Warn about collection problems</string>
+    <string name="preferences_health_check_enabled_on_summary">Alerts you when something would quietly stop or weaken collection — a lost permission, battery optimization, location off, or uploads failing.</string>
+    <string name="preferences_health_check_enabled_off_summary">No health warnings.</string>
+    <string name="health_dialog_title">Collection needs attention</string>
+    <string name="health_dialog_open_settings">Open settings</string>
+    <string name="health_notification_title">Tower Collector needs attention</string>
+    <string name="health_notification_text">%1$d issue(s) may be affecting collection</string>
+    <string name="health_location_permission">Location permission is off — collection cannot run. Grant it in app settings.</string>
+    <string name="health_background_location">Background location is not allowed — collecting cannot start on its own. Set location to \"Allow all the time\".</string>
+    <string name="health_location_off">Location (GPS) is turned off on the device.</string>
+    <string name="health_notifications_off">Notifications are off — you will not see collection status or alerts.</string>
+    <string name="health_battery_optimization">Battery optimization is on for this app — Android may stop background collection. Set it to \"Unrestricted\".</string>
+    <string name="health_no_upload_key">Auto-upload is on but no valid OpenCelliD API key is set, so uploads will be rejected.</string>
+    <string name="health_uploads_behind">%1$,d measurements are waiting to upload — uploads may not be keeping up.</string>
 </resources>

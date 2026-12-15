@@ -253,6 +253,10 @@ public class PreferencesProvider {
         return androidx.preference.PreferenceManager.getDefaultSharedPreferences(MyApplication.getApplication()).getInt("database_backup_last_count", 0);
     }
 
+    public boolean isHealthCheckEnabled() {
+        return booleanPreferenceProvider.getPreference(R.string.preferences_health_check_enabled_key, R.bool.preferences_health_check_enabled_default_value);
+    }
+
     public boolean isNewCellAlertEnabled() {
         return booleanPreferenceProvider.getPreference(R.string.preferences_new_cell_alert_enabled_key, R.bool.preferences_new_cell_alert_enabled_default_value);
     }

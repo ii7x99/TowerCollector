@@ -292,4 +292,6 @@
     <string name="preferences_database_backup_enabled_key" translatable="false">database_backup_enabled</string>
     <bool name="preferences_database_backup_enabled_default_value" translatable="false">false</bool>
     <string name="preferences_database_backup_now_key" translatable="false">database_backup_now</string>
+    <string name="preferences_health_check_enabled_key" translatable="false">health_check_enabled</string>
+    <bool name="preferences_health_check_enabled_default_value" translatable="false">true</bool>
 </resources>
