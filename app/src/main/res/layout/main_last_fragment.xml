@@ -95,9 +95,13 @@
                 android:padding="@dimen/padding_small"
                 android:text="@string/main_last_cell_title"
                 android:textStyle="bold"
+                android:textAllCaps="true"
+                android:textSize="12sp"
+                android:letterSpacing="0.06"
+                android:textColor="?attr/colorPrimary"
                 tools:context=".MainActivity" />
 
-            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="16dp"
+            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="18dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
@@ -129,6 +133,7 @@
 
                         <TextView
                             android:id="@+id/main_last_network_type_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -159,6 +164,7 @@
 
                         <TextView
                             android:id="@+id/main_last_long_cell_id_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -189,6 +195,7 @@
 
                         <TextView
                             android:id="@+id/main_last_cell_id_rnc_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -219,6 +226,7 @@
 
                         <TextView
                             android:id="@+id/main_last_cell_id_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -249,6 +257,7 @@
 
                         <TextView
                             android:id="@+id/main_last_lac_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -279,6 +288,7 @@
 
                         <TextView
                             android:id="@+id/main_last_mcc_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -309,6 +319,7 @@
 
                         <TextView
                             android:id="@+id/main_last_mnc_value_textview1"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -339,6 +350,8 @@
 
                         <TextView
                             android:id="@+id/main_last_signal_strength_value_textview1"
+                            android:fontFamily="monospace"
+                            android:textStyle="bold"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -353,7 +366,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="16dp"
+            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="18dp"
                 android:id="@+id/main_last_cell_cardview2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -386,6 +399,7 @@
 
                         <TextView
                             android:id="@+id/main_last_network_type_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -416,6 +430,7 @@
 
                         <TextView
                             android:id="@+id/main_last_long_cell_id_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -446,6 +461,7 @@
 
                         <TextView
                             android:id="@+id/main_last_cell_id_rnc_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -476,6 +492,7 @@
 
                         <TextView
                             android:id="@+id/main_last_cell_id_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -506,6 +523,7 @@
 
                         <TextView
                             android:id="@+id/main_last_lac_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -536,6 +554,7 @@
 
                         <TextView
                             android:id="@+id/main_last_mcc_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -566,6 +585,7 @@
 
                         <TextView
                             android:id="@+id/main_last_mnc_value_textview2"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -596,6 +616,8 @@
 
                         <TextView
                             android:id="@+id/main_last_signal_strength_value_textview2"
+                            android:fontFamily="monospace"
+                            android:textStyle="bold"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -610,7 +632,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="16dp"
+            <com.google.android.material.card.MaterialCardView app:cardBackgroundColor="?attr/colorSurfaceContainer" app:cardCornerRadius="18dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
@@ -642,6 +664,7 @@
 
                         <TextView
                             android:id="@+id/main_last_number_of_cells_value_textview"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -672,6 +695,7 @@
 
                         <TextView
                             android:id="@+id/main_last_latitude_value_textview"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -704,6 +728,7 @@
 
                         <TextView
                             android:id="@+id/main_last_longitude_value_textview"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -736,6 +761,7 @@
 
                         <TextView
                             android:id="@+id/main_last_gps_accuracy_value_textview"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
@@ -766,6 +792,7 @@
 
                         <TextView
                             android:id="@+id/main_last_date_time_value_textview"
+                            android:fontFamily="monospace"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface"
                             android:layout_width="wrap_content"
