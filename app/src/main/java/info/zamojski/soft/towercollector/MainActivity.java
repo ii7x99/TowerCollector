@@ -447,6 +447,9 @@ public class MainActivity extends AppCompatActivity
         } else if (itemId == R.id.main_menu_preferences) {
             startPreferencesActivity();
             return true;
+        } else if (itemId == R.id.main_menu_trip_log) {
+            startActivity(new Intent(this, TripLogActivity.class));
+            return true;
         } else if (itemId == R.id.main_menu_network_type) {
             startNetworkTypeSystemActivity();
             return true;

@@ -75,6 +75,8 @@ import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
 import info.zamojski.soft.towercollector.uploader.AutoUploadScheduler;
 import info.zamojski.soft.towercollector.collector.NetworkModeReminder;
 import info.zamojski.soft.towercollector.collector.NewCellAlerter;
+import info.zamojski.soft.towercollector.dao.TripLogDatabase;
+import info.zamojski.soft.towercollector.model.Trip;
 import info.zamojski.soft.towercollector.events.SystemTimeChangedEvent;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -151,6 +153,7 @@ public class CollectorService extends Service {
     private final AutoUploadScheduler autoUploadScheduler = new AutoUploadScheduler();
     private NetworkModeReminder networkModeReminder;
     private NewCellAlerter newCellAlerter;
+    private long sessionStartAt = 0;
     private int apiVersionUsed;
 
     private boolean isCreatedSuccessfully = false;
@@ -308,6 +311,8 @@ public class CollectorService extends Service {
 
         EventBus.getDefault().postSticky(new CollectorStateChangedEvent(true));
 
+        if (sessionStartAt == 0)
+            sessionStartAt = System.currentTimeMillis();
         // upload new cells periodically without stopping the collector (if enabled in upload settings)
         autoUploadScheduler.start();
         // remind to switch 2G/3G/4G/5G so other generations' cells get recorded too
@@ -333,6 +338,29 @@ public class CollectorService extends Service {
         return START_REDELIVER_INTENT;
     }
 
+    private void recordTrip() {
+        if (sessionStartAt == 0)
+            return;
+        final long startAt = sessionStartAt;
+        final long endAt = System.currentTimeMillis();
+        final int newCells = NewCellAlerter.getSessionNewCells();
+        sessionStartAt = 0;
+        // off the main thread: reads the measurements DB and writes the trip log
+        new Thread(() -> {
+            try {
+                Trip trip = new Trip();
+                trip.setStartAt(startAt);
+                trip.setEndAt(endAt);
+                trip.setNewCells(newCells);
+                MeasurementsDatabase.getInstance(MyApplication.getApplication()).computeTripStats(startAt, endAt, trip);
+                if (trip.getMeasurements() > 0)
+                    TripLogDatabase.getInstance(MyApplication.getApplication()).insert(trip);
+            } catch (Exception ex) {
+                Timber.e(ex, "recordTrip(): Failed to record trip");
+            }
+        }, "RecordTrip").start();
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         Timber.d("onBind(): Binding to service");
@@ -349,6 +377,7 @@ public class CollectorService extends Service {
             if (wakeLock != null && wakeLock.isHeld())
                 wakeLock.release();
         }
+        recordTrip();
         if (networkModeReminder != null)
             networkModeReminder.stop();
         if (newCellAlerter != null)

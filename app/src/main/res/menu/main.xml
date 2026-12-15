@@ -41,6 +41,10 @@
                 android:title="@string/main_menu_preferences_button"
                 app:showAsAction="always" />
             <item
+                android:id="@+id/main_menu_trip_log"
+                android:title="@string/main_menu_trip_log_button"
+                app:showAsAction="never" />
+            <item
                 android:id="@+id/main_menu_network_type"
                 android:icon="@drawable/menu_network_type"
                 android:title="@string/main_menu_network_type_button"

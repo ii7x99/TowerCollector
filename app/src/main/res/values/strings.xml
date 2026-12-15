@@ -618,4 +618,15 @@
     <string name="preferences_database_backup_never">Never backed up. Tap to back up now.</string>
     <string name="preferences_database_backup_last">Last backup: %1$s · %2$,d measurements</string>
     <string name="preferences_database_backup_location">Saved in: %1$s</string>
+    <string name="trip_log_title">Trip log</string>
+    <string name="trip_log_empty">No trips yet. Each time you collect, a summary of the drive appears here.</string>
+    <string name="trip_log_clear">Clear trip log</string>
+    <string name="trip_log_clear_confirm">Delete all trip summaries? Your measurements are not affected.</string>
+    <string name="main_menu_trip_log_button">Trip log</string>
+    <string name="trip_stat_measurements">points</string>
+    <string name="trip_stat_new">new cells</string>
+    <string name="trip_stat_distance">km</string>
+    <string name="trip_stat_operators">operators</string>
+    <string name="trip_duration_format">%1$s · %2$s</string>
+    <string name="trip_networks_prefix">Networks: %1$s</string>
 </resources>

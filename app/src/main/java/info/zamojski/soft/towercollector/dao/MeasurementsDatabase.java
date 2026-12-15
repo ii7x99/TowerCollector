@@ -24,6 +24,7 @@ import info.zamojski.soft.towercollector.dao.migration.DbMigrationHelper;
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Boundaries;
+import info.zamojski.soft.towercollector.model.Trip;
 import info.zamojski.soft.towercollector.model.Cell;
 import info.zamojski.soft.towercollector.model.MapCell;
 import info.zamojski.soft.towercollector.model.MapMeasurement;
@@ -965,6 +966,73 @@ public class MeasurementsDatabase {
             }
         }
         return result;
+    }
+
+    /**
+     * Computes trip statistics for all measurements recorded in [startAt, endAt]:
+     * measurement count, travelled distance (sum of great-circle hops between consecutive
+     * locations), and a per-network-type count of serving (non-neighbouring) cells.
+     * Results are written into the given {@link Trip}.
+     */
+    public void computeTripStats(long startAt, long endAt, Trip trip) {
+        SQLiteDatabase db = helper.getReadableDatabase();
+        int count = 0;
+        double distance = 0;
+        double prevLat = Double.NaN, prevLon = Double.NaN;
+        try (Cursor c = db.rawQuery("SELECT " + MeasurementsTable.COLUMN_LATITUDE + ", " + MeasurementsTable.COLUMN_LONGITUDE
+                + " FROM " + MeasurementsTable.TABLE_NAME
+                + " WHERE " + MeasurementsTable.COLUMN_MEASURED_AT + " >= ? AND " + MeasurementsTable.COLUMN_MEASURED_AT + " <= ?"
+                + " ORDER BY " + MeasurementsTable.COLUMN_MEASURED_AT + " ASC, " + MeasurementsTable.COLUMN_ROW_ID + " ASC",
+                new String[]{String.valueOf(startAt), String.valueOf(endAt)})) {
+            while (c.moveToNext()) {
+                count++;
+                double lat = c.getDouble(0), lon = c.getDouble(1);
+                if (!Double.isNaN(prevLat))
+                    distance += haversineMeters(prevLat, prevLon, lat, lon);
+                prevLat = lat;
+                prevLon = lon;
+            }
+        }
+        trip.setMeasurements(count);
+        trip.setDistanceMeters(distance);
+
+        try (Cursor c = db.rawQuery("SELECT COUNT(DISTINCT " + CellsTable.COLUMN_MCC + " || '-' || " + CellsTable.COLUMN_MNC + ")"
+                + " FROM " + MeasurementsTable.TABLE_NAME + " m2"
+                + " INNER JOIN " + CellSignalsTable.TABLE_NAME + " s2 ON m2." + MeasurementsTable.COLUMN_ROW_ID + " = s2." + CellSignalsTable.COLUMN_MEASUREMENT_ID
+                + " INNER JOIN " + CellsTable.TABLE_NAME + " ON s2." + CellSignalsTable.COLUMN_CELL_ID + " = " + CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE s2." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0"
+                + " AND " + CellsTable.TABLE_NAME + "." + CellsTable.COLUMN_MNC + " != 2147483647"
+                + " AND m2." + MeasurementsTable.COLUMN_MEASURED_AT + " >= ? AND m2." + MeasurementsTable.COLUMN_MEASURED_AT + " <= ?",
+                new String[]{String.valueOf(startAt), String.valueOf(endAt)})) {
+            if (c.moveToFirst())
+                trip.setOperators(c.getInt(0));
+        }
+
+        String m = MeasurementsTable.TABLE_NAME, sig = CellSignalsTable.TABLE_NAME, cl = CellsTable.TABLE_NAME;
+        try (Cursor c = db.rawQuery("SELECT " + cl + "." + CellsTable.COLUMN_NET_TYPE + ", COUNT(DISTINCT " + m + "." + MeasurementsTable.COLUMN_ROW_ID + ")"
+                + " FROM " + m
+                + " INNER JOIN " + sig + " ON " + m + "." + MeasurementsTable.COLUMN_ROW_ID + " = " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID
+                + " INNER JOIN " + cl + " ON " + sig + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + cl + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE " + sig + "." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0"
+                + " AND " + m + "." + MeasurementsTable.COLUMN_MEASURED_AT + " >= ? AND " + m + "." + MeasurementsTable.COLUMN_MEASURED_AT + " <= ?"
+                + " GROUP BY " + cl + "." + CellsTable.COLUMN_NET_TYPE,
+                new String[]{String.valueOf(startAt), String.valueOf(endAt)})) {
+            while (c.moveToNext()) {
+                int netValue = c.getInt(0);
+                int n = c.getInt(1);
+                NetworkGroup group = NetworkGroup.fromValue(netValue);
+                trip.setNetCount(group, trip.getNetCount(group) + n);
+            }
+        }
+    }
+
+    private static double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
+        double R = 6371000.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     public static MeasurementsDatabase getInstance(Context context) {
