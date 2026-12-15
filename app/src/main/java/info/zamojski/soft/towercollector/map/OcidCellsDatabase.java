@@ -132,6 +132,41 @@ public class OcidCellsDatabase {
     }
 
     /**
+     * Prepared statements for {@link #getCellPosition}; close them when done.
+     */
+    public SQLiteStatement preparePositionLatQuery() {
+        return helper.getReadableDatabase().compileStatement("SELECT lat FROM " + TABLE_CELLS
+                + " WHERE mcc = ? AND mnc = ? AND area = ? AND cell = ? LIMIT 1");
+    }
+
+    public SQLiteStatement preparePositionLonQuery() {
+        return helper.getReadableDatabase().compileStatement("SELECT lon FROM " + TABLE_CELLS
+                + " WHERE mcc = ? AND mnc = ? AND area = ? AND cell = ? LIMIT 1");
+    }
+
+    /**
+     * @return {lat, lon} of the cell in OpenCelliD, or null when it is not present.
+     */
+    public double[] getCellPosition(SQLiteStatement latQuery, SQLiteStatement lonQuery, long mcc, long mnc, long area, long cell) {
+        try {
+            bindCellKey(latQuery, mcc, mnc, area, cell);
+            String lat = latQuery.simpleQueryForString();
+            bindCellKey(lonQuery, mcc, mnc, area, cell);
+            String lon = lonQuery.simpleQueryForString();
+            return new double[]{Double.parseDouble(lat), Double.parseDouble(lon)};
+        } catch (android.database.sqlite.SQLiteDoneException | NumberFormatException e) {
+            return null; // not in OpenCelliD
+        }
+    }
+
+    private static void bindCellKey(SQLiteStatement q, long mcc, long mnc, long area, long cell) {
+        q.bindLong(1, mcc);
+        q.bindLong(2, mnc);
+        q.bindLong(3, area);
+        q.bindLong(4, cell);
+    }
+
+    /**
      * Prepared statement for {@link #getSamples}; close it when done.
      */
     public SQLiteStatement prepareSamplesQuery() {

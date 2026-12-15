@@ -629,4 +629,14 @@
     <string name="trip_stat_operators">operators</string>
     <string name="trip_duration_format">%1$s · %2$s</string>
     <string name="trip_networks_prefix">Networks: %1$s</string>
+    <string name="main_stats_operators_title">By operator</string>
+    <string name="main_stats_networks_title">By network type</string>
+    <string name="main_stats_signal_title">Signal strength</string>
+    <string name="main_stats_breakdown_columns">cells · measurements</string>
+    <string name="main_stats_breakdown_value">%1$,d cells · %2$,d</string>
+    <string name="main_stats_signal_summary_format">%1$d to %2$d dBm · avg %3$d dBm · %4$,d readings</string>
+    <string name="main_stats_signal_summary_empty">No signal readings yet.</string>
+    <string name="main_stats_signal_value_format">%1$d dBm · %2$,d</string>
+    <string name="main_stats_signal_distance_hint">Download OpenCelliD cells (Map settings) to see signal versus distance from the tower.</string>
+    <string name="main_stats_none">—</string>
 </resources>

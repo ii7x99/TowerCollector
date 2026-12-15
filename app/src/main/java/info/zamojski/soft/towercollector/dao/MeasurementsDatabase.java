@@ -1035,6 +1035,93 @@ public class MeasurementsDatabase {
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    public static class Breakdown {
+        public final String label;   // operator "MCC-MNC" or network value as string
+        public final int netValue;   // network type value, or -1
+        public final int cells;      // unique cells
+        public final int points;     // measurements
+        public Breakdown(String label, int netValue, int cells, int points) {
+            this.label = label; this.netValue = netValue; this.cells = cells; this.points = points;
+        }
+    }
+
+    public static class SignalStats {
+        public int min, max, count;
+        public double avg;
+    }
+
+    /** Unique serving cells and measurement count per operator (MCC-MNC), busiest first. */
+    public List<Breakdown> getOperatorBreakdown() {
+        List<Breakdown> result = new ArrayList<>();
+        String m = MeasurementsTable.TABLE_NAME, sig = CellSignalsTable.TABLE_NAME, cl = CellsTable.TABLE_NAME;
+        String q = "SELECT " + cl + "." + CellsTable.COLUMN_MCC + ", " + cl + "." + CellsTable.COLUMN_MNC
+                + ", COUNT(DISTINCT " + cl + "." + CellsTable.COLUMN_ROW_ID + "), COUNT(DISTINCT " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID + ")"
+                + " FROM " + sig
+                + " INNER JOIN " + cl + " ON " + sig + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + cl + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE " + sig + "." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0"
+                + " AND " + cl + "." + CellsTable.COLUMN_MNC + " != 2147483647 AND " + cl + "." + CellsTable.COLUMN_MCC + " != 2147483647"
+                + " GROUP BY " + cl + "." + CellsTable.COLUMN_MCC + ", " + cl + "." + CellsTable.COLUMN_MNC
+                + " ORDER BY COUNT(DISTINCT " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID + ") DESC";
+        try (Cursor c = helper.getReadableDatabase().rawQuery(q, null)) {
+            while (c.moveToNext())
+                result.add(new Breakdown(c.getInt(0) + "-" + c.getInt(1), -1, c.getInt(2), c.getInt(3)));
+        }
+        return result;
+    }
+
+    /** Unique serving cells and measurement count per network type. */
+    public List<Breakdown> getNetworkBreakdown() {
+        List<Breakdown> result = new ArrayList<>();
+        String sig = CellSignalsTable.TABLE_NAME, cl = CellsTable.TABLE_NAME;
+        String q = "SELECT " + cl + "." + CellsTable.COLUMN_NET_TYPE
+                + ", COUNT(DISTINCT " + cl + "." + CellsTable.COLUMN_ROW_ID + "), COUNT(DISTINCT " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID + ")"
+                + " FROM " + sig
+                + " INNER JOIN " + cl + " ON " + sig + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + cl + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE " + sig + "." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0"
+                + " GROUP BY " + cl + "." + CellsTable.COLUMN_NET_TYPE
+                + " ORDER BY COUNT(DISTINCT " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID + ") DESC";
+        try (Cursor c = helper.getReadableDatabase().rawQuery(q, null)) {
+            while (c.moveToNext())
+                result.add(new Breakdown(String.valueOf(c.getInt(0)), c.getInt(0), c.getInt(1), c.getInt(2)));
+        }
+        return result;
+    }
+
+    /** Min/avg/max serving-cell signal (dBm), ignoring unset (0) values. */
+    public SignalStats getSignalStats() {
+        SignalStats st = new SignalStats();
+        String sig = CellSignalsTable.TABLE_NAME;
+        String q = "SELECT MIN(" + CellSignalsTable.COLUMN_DBM + "), MAX(" + CellSignalsTable.COLUMN_DBM + "), AVG(" + CellSignalsTable.COLUMN_DBM + "), COUNT(*)"
+                + " FROM " + sig + " WHERE " + CellSignalsTable.COLUMN_NEIGHBORING + " = 0 AND " + CellSignalsTable.COLUMN_DBM + " < 0";
+        try (Cursor c = helper.getReadableDatabase().rawQuery(q, null)) {
+            if (c.moveToFirst() && c.getInt(3) > 0) {
+                st.min = c.getInt(0); st.max = c.getInt(1); st.avg = c.getDouble(2); st.count = c.getInt(3);
+            }
+        }
+        return st;
+    }
+
+    /** Serving-cell signal samples with their measurement location: {mcc,mnc,lac,cid,dbm,latE6,lonE6}. */
+    public List<long[]> getServingSignalSamples(int limit) {
+        List<long[]> result = new ArrayList<>();
+        String m = MeasurementsTable.TABLE_NAME, sig = CellSignalsTable.TABLE_NAME, cl = CellsTable.TABLE_NAME;
+        String q = "SELECT " + cl + "." + CellsTable.COLUMN_MCC + ", " + cl + "." + CellsTable.COLUMN_MNC + ", "
+                + cl + "." + CellsTable.COLUMN_LAC + ", " + cl + "." + CellsTable.COLUMN_CID + ", "
+                + sig + "." + CellSignalsTable.COLUMN_DBM + ", " + m + "." + MeasurementsTable.COLUMN_LATITUDE + ", " + m + "." + MeasurementsTable.COLUMN_LONGITUDE
+                + " FROM " + m
+                + " INNER JOIN " + sig + " ON " + m + "." + MeasurementsTable.COLUMN_ROW_ID + " = " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID
+                + " INNER JOIN " + cl + " ON " + sig + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + cl + "." + CellsTable.COLUMN_ROW_ID
+                + " WHERE " + sig + "." + CellSignalsTable.COLUMN_NEIGHBORING + " = 0 AND " + sig + "." + CellSignalsTable.COLUMN_DBM + " < 0"
+                + " AND " + cl + "." + CellsTable.COLUMN_MNC + " != 2147483647 AND " + cl + "." + CellsTable.COLUMN_CID + " != 2147483647 AND " + cl + "." + CellsTable.COLUMN_CID + " != 9223372036854775807"
+                + " LIMIT " + limit;
+        try (Cursor c = helper.getReadableDatabase().rawQuery(q, null)) {
+            while (c.moveToNext())
+                result.add(new long[]{c.getLong(0), c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4),
+                        Math.round(c.getDouble(5) * 1e6), Math.round(c.getDouble(6) * 1e6)});
+        }
+        return result;
+    }
+
     public static MeasurementsDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (MeasurementsDatabase.class) {
