@@ -29,6 +29,12 @@ import info.zamojski.soft.towercollector.R;
 import info.zamojski.soft.towercollector.dao.MeasurementsDatabase;
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 import info.zamojski.soft.towercollector.events.MeasurementSavedEvent;
+import info.zamojski.soft.towercollector.events.CollectorStateChangedEvent;
+import info.zamojski.soft.towercollector.collector.NewCellAlerter;
+import info.zamojski.soft.towercollector.CollectorService;
+import info.zamojski.soft.towercollector.MainActivity;
+import android.content.res.ColorStateList;
+import com.google.android.material.button.MaterialButton;
 import info.zamojski.soft.towercollector.events.PrintMainWindowEvent;
 import info.zamojski.soft.towercollector.events.ShowLocationOnMapEvent;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -94,6 +100,11 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
     private double lastLongitude = Double.NaN;
 
     private ClipboardManager clipboardManager;
+
+    private View liveDot;
+    private TextView liveState;
+    private TextView liveNewCells;
+    private MaterialButton liveToggleButton;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -188,12 +199,53 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
         lastGpsAccuracyValueTextView.setOnLongClickListener(this);
         lastDateTimeValueTextView = view.findViewById(R.id.main_last_date_time_value_textview);
         lastDateTimeValueTextView.setOnLongClickListener(this);
+
+        liveDot = view.findViewById(R.id.main_live_dot);
+        liveState = view.findViewById(R.id.main_live_state);
+        liveNewCells = view.findViewById(R.id.main_live_newcells);
+        liveToggleButton = view.findViewById(R.id.main_live_toggle_button);
+        liveToggleButton.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity)
+                ((MainActivity) getActivity()).toggleCollectorFromUi();
+        });
+        updateLiveState(MyApplication.isBackgroundTaskRunning(CollectorService.class));
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
+    public void onCollectorStateChangedForLive(CollectorStateChangedEvent event) {
+        updateLiveState(event.isActive());
+    }
+
+    private void updateLiveState(boolean active) {
+        if (liveState == null)
+            return;
+        liveState.setText(active ? R.string.live_state_collecting : R.string.live_state_stopped);
+        int dotColor = active ? getResources().getColor(R.color.live_active) : getResources().getColor(R.color.text_secondary_light);
+        liveDot.setBackgroundTintList(ColorStateList.valueOf(dotColor));
+        liveToggleButton.setText(active ? R.string.live_stop_button : R.string.live_start_button);
+        int btnColor = active ? getResources().getColor(R.color.live_stop)
+                : com.google.android.material.color.MaterialColors.getColor(liveToggleButton, com.google.android.material.R.attr.colorPrimary);
+        liveToggleButton.setBackgroundTintList(ColorStateList.valueOf(btnColor));
+        updateLiveNewCells(active);
+    }
+
+    private void updateLiveNewCells(boolean active) {
+        if (liveNewCells == null)
+            return;
+        int newCells = NewCellAlerter.getSessionNewCells();
+        if (active && newCells > 0) {
+            liveNewCells.setText(getString(R.string.live_newcells_format, newCells));
+            liveNewCells.setVisibility(View.VISIBLE);
+        } else {
+            liveNewCells.setVisibility(View.GONE);
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(MeasurementSavedEvent event) {
         Measurement measurement = event.getMeasurement();
         printOrClearMeasurement(measurement);
+        updateLiveNewCells(true);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

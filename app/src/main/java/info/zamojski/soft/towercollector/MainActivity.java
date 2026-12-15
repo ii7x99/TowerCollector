@@ -1057,6 +1057,17 @@ public class MainActivity extends AppCompatActivity
 
     // ========== MENU START/STOP METHODS ========== //
 
+    /**
+     * Start or stop collecting from an in-screen control (the Live screen status card).
+     */
+    public void toggleCollectorFromUi() {
+        if (isCollectorServiceRunning.get()) {
+            stopCollectorService();
+        } else {
+            startCollectorServiceWithCheck();
+        }
+    }
+
     private void startCollectorServiceWithCheck() {
         String runningTaskClassName = MyApplication.getConflictingBackgroundTaskName(CollectorService.class);
         if (runningTaskClassName != null) {

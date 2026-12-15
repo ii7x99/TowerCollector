@@ -27,6 +27,8 @@
     <color name="brand_gold_dark">#FFD9B45A</color>
     <color name="brand_gold_container_light">#FFF3E3C0</color>
     <color name="brand_gold_container_dark">#FF4A3A12</color>
+    <color name="live_active">#FF2FB984</color>
+    <color name="live_stop">#FFE0556A</color>
 
     <!-- Snackbar: inverse surface (dark) for LightAppTheme — makes it visually distinct -->
     <color name="snackbar_background_light">#FF323232</color>

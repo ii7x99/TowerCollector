@@ -663,4 +663,9 @@
     <string name="signal_scatter_export">Export pairs as CSV</string>
     <string name="signal_scatter_exported">Saved to %1$s</string>
     <string name="signal_scatter_export_failed">Export failed.</string>
+    <string name="live_state_collecting">Collecting</string>
+    <string name="live_state_stopped">Not collecting</string>
+    <string name="live_start_button">Start collecting</string>
+    <string name="live_stop_button">Stop collecting</string>
+    <string name="live_newcells_format">%1$d new this session</string>
 </resources>
