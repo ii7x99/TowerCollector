@@ -5,6 +5,14 @@
 package info.zamojski.soft.towercollector.stats;
 
 import android.content.Context;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import android.database.sqlite.SQLiteStatement;
 
 import java.util.ArrayList;
@@ -33,6 +41,62 @@ public final class SignalAnalysis {
         public Bucket(String label) {
             this.label = label;
         }
+    }
+
+    public static class Pair {
+        public final float distanceMeters;
+        public final int dbm;
+        public final int netValue;
+        public Pair(float distanceMeters, int dbm, int netValue) {
+            this.distanceMeters = distanceMeters;
+            this.dbm = dbm;
+            this.netValue = netValue;
+        }
+    }
+
+    /**
+     * Raw (distance-from-tower, dBm) pairs for every serving reading whose cell is in OpenCelliD.
+     * Empty when the gap map data isn't downloaded.
+     */
+    public static java.util.List<Pair> buildPairs(Context context) {
+        java.util.List<Pair> pairs = new ArrayList<>();
+        OcidCellsDatabase ocid = OcidCellsDatabase.getInstance(context);
+        if (ocid.getDownloadedMccs().isEmpty())
+            return pairs;
+        java.util.List<long[]> samples = MeasurementsDatabase.getInstance(context).getServingSignalSamples(MAX_SAMPLES);
+        SQLiteStatement latQuery = ocid.preparePositionLatQuery();
+        SQLiteStatement lonQuery = ocid.preparePositionLonQuery();
+        try {
+            for (long[] s : samples) {
+                double[] pos = ocid.getCellPosition(latQuery, lonQuery, s[0], s[1], s[2], s[3]);
+                if (pos == null)
+                    continue;
+                float distance = (float) haversineMeters(s[5] / 1e6, s[6] / 1e6, pos[0], pos[1]);
+                pairs.add(new Pair(distance, (int) s[4], (int) s[7]));
+            }
+        } finally {
+            latQuery.close();
+            lonQuery.close();
+        }
+        return pairs;
+    }
+
+    /**
+     * Writes the pairs as CSV (distance_m,dbm) to the app's external files dir and returns the file.
+     */
+    public static File exportPairsCsv(Context context, java.util.List<Pair> pairs) throws Exception {
+        File dir = new File(context.getExternalFilesDir(null), "signal_exports");
+        if (!dir.exists())
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        File file = new File(dir, "signal-distance-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".csv");
+        try (BufferedWriter w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
+            w.write("distance_m,dbm\r\n");
+            for (Pair p : pairs) {
+                w.write(String.format(Locale.US, "%.1f,%d\r\n", p.distanceMeters, p.dbm));
+            }
+        }
+        return file;
     }
 
     /**

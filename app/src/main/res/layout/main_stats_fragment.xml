@@ -490,6 +490,13 @@
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:text="@string/main_stats_signal_distance_hint"
                             android:visibility="gone" />
+                        <Button
+                            android:id="@+id/main_stats_signal_scatter_button"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/main_stats_signal_scatter_button" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

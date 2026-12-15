@@ -89,6 +89,9 @@ public class MainStatsFragment extends MainFragmentBase {
         signalDistanceContainer = view.findViewById(R.id.main_stats_signal_distance_container);
         signalSummary = view.findViewById(R.id.main_stats_signal_summary);
         signalHint = view.findViewById(R.id.main_stats_signal_hint);
+        View scatterButton = view.findViewById(R.id.main_stats_signal_scatter_button);
+        if (scatterButton != null)
+            scatterButton.setOnClickListener(v -> startActivity(new android.content.Intent(getActivity(), info.zamojski.soft.towercollector.SignalScatterActivity.class)));
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

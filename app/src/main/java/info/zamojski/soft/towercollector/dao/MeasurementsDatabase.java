@@ -1107,7 +1107,7 @@ public class MeasurementsDatabase {
         String m = MeasurementsTable.TABLE_NAME, sig = CellSignalsTable.TABLE_NAME, cl = CellsTable.TABLE_NAME;
         String q = "SELECT " + cl + "." + CellsTable.COLUMN_MCC + ", " + cl + "." + CellsTable.COLUMN_MNC + ", "
                 + cl + "." + CellsTable.COLUMN_LAC + ", " + cl + "." + CellsTable.COLUMN_CID + ", "
-                + sig + "." + CellSignalsTable.COLUMN_DBM + ", " + m + "." + MeasurementsTable.COLUMN_LATITUDE + ", " + m + "." + MeasurementsTable.COLUMN_LONGITUDE
+                + sig + "." + CellSignalsTable.COLUMN_DBM + ", " + m + "." + MeasurementsTable.COLUMN_LATITUDE + ", " + m + "." + MeasurementsTable.COLUMN_LONGITUDE + ", " + cl + "." + CellsTable.COLUMN_NET_TYPE
                 + " FROM " + m
                 + " INNER JOIN " + sig + " ON " + m + "." + MeasurementsTable.COLUMN_ROW_ID + " = " + sig + "." + CellSignalsTable.COLUMN_MEASUREMENT_ID
                 + " INNER JOIN " + cl + " ON " + sig + "." + CellSignalsTable.COLUMN_CELL_ID + " = " + cl + "." + CellsTable.COLUMN_ROW_ID
@@ -1117,7 +1117,7 @@ public class MeasurementsDatabase {
         try (Cursor c = helper.getReadableDatabase().rawQuery(q, null)) {
             while (c.moveToNext())
                 result.add(new long[]{c.getLong(0), c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4),
-                        Math.round(c.getDouble(5) * 1e6), Math.round(c.getDouble(6) * 1e6)});
+                        Math.round(c.getDouble(5) * 1e6), Math.round(c.getDouble(6) * 1e6), c.getLong(7)});
         }
         return result;
     }

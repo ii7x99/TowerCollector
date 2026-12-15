@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- debug builds show a different name so they can be told apart from the official app -->
-    <string name="app_name" translatable="false">TowerCollector Dev</string>
+    <!-- debug builds use the same name; the .dev application id keeps it installable
+         alongside the official app -->
+    <string name="app_name" translatable="false">Toctor</string>
 </resources>

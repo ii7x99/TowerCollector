@@ -152,7 +152,7 @@
     <string name="uploader_no_internet_title">Internet unavailable</string>
     <string name="uploader_no_internet_message">Cannot upload due to no Internet connection.</string>
     <string name="other_notification_channel_name">Other</string>
-    <string name="error_reporting_notification_title">Tower Collector has crashed</string>
+    <string name="error_reporting_notification_title">Toctor has crashed</string>
     <string name="error_reporting_notification_text">The unexpected error occurred. Please send error report to help fixing the problem.</string>
     <string name="error_reporting_notification_comment_prompt">Comment (optional)</string>
     <string name="error_reporting_notification_email_prompt">Email (optional)</string>
@@ -198,7 +198,7 @@
     <string name="export_toast_cancelled">Export cancelled.</string>
     <string name="uploader_toast_failed">Upload failed: <xliff:g id="failure_reason">%s</xliff:g>.</string>
     <string name="uploader_toast_cancelled">Upload cancelled.</string>
-    <string name="updater_notification_ticker">New version of Tower Collector is available</string>
+    <string name="updater_notification_ticker">New version of Toctor is available</string>
     <string name="updater_notification_title">New version is available</string>
     <string name="updater_notification_download_options">Select to view download options</string>
     <string name="updater_dialog_new_version_available">Select download source</string>
@@ -212,8 +212,8 @@
     <string name="main_help_invalid_system_time_description">Your current system date and/or time is invalid comparing to GPS time. Measurements will be saved with correct time but presented statistics may be inaccurate. Please set the date and time in your device.</string>
     <string name="main_help_battery_optimizations_title">Battery optimizations enabled</string>
     <string name="main_help_battery_optimizations_description_common">Battery optimizations are enabled for this app which may result in inaccurate and unreliable measurements being collected.</string>
-    <string name="main_help_battery_optimizations_description_api23">Please disable battery optimizations in Android settings by selecting \'All Apps\', then Tower Collector: \'Don\'t optimize\'.</string>
-    <string name="main_help_battery_optimizations_description_api35">Please disable battery optimizations in Android settings by selecting \'All Apps\', then Tower Collector: \'Allow background usage\'.</string>
+    <string name="main_help_battery_optimizations_description_api23">Please disable battery optimizations in Android settings by selecting \'All Apps\', then Toctor: \'Don\'t optimize\'.</string>
+    <string name="main_help_battery_optimizations_description_api35">Please disable battery optimizations in Android settings by selecting \'All Apps\', then Toctor: \'Allow background usage\'.</string>
     <string name="main_help_power_save_mode_title">Battery saver enabled</string>
     <string name="main_help_power_save_mode_description">Battery saver is enabled on the device which may result in inaccurate and unreliable measurements being collected. Please disable battery saver in Android battery settings.</string>
     <string name="main_help_airplane_mode_title">Airplane mode enabled</string>
@@ -370,7 +370,7 @@
     <string name="preferences_car_auto_collect_devices_no_permission_summary">Tap to allow access to paired Bluetooth devices.</string>
     <string name="preferences_car_auto_collect_bluetooth_denied">Bluetooth permission is needed to detect your car.</string>
     <string name="preferences_car_auto_collect_battery_title">Allow background start</string>
-    <string name="preferences_car_auto_collect_battery_message">Android may block collecting from starting while the app is in the background. Set battery usage for TowerCollector to \"Unrestricted\" so it can start when you get in the car.\n\nIf it is still blocked, you will get a notification you can tap to start collecting.</string>
+    <string name="preferences_car_auto_collect_battery_message">Android may block collecting from starting while the app is in the background. Set battery usage for Toctor to \"Unrestricted\" so it can start when you get in the car.\n\nIf it is still blocked, you will get a notification you can tap to start collecting.</string>
     <string name="preferences_opencellid_enabled_title">Enable OCID upload</string>
     <string name="preferences_opencellid_enabled_on_summary">Measurements will be uploaded to OpenCellID.org.</string>
     <string name="preferences_opencellid_enabled_off_summary">Measurements will not be uploaded to OpenCellID.org.</string>
@@ -644,7 +644,7 @@
     <string name="preferences_health_check_enabled_off_summary">No health warnings.</string>
     <string name="health_dialog_title">Collection needs attention</string>
     <string name="health_dialog_open_settings">Open settings</string>
-    <string name="health_notification_title">Tower Collector needs attention</string>
+    <string name="health_notification_title">Toctor needs attention</string>
     <string name="health_notification_text">%1$d issue(s) may be affecting collection</string>
     <string name="health_location_permission">Location permission is off — collection cannot run. Grant it in app settings.</string>
     <string name="health_background_location">Background location is not allowed — collecting cannot start on its own. Set location to \"Allow all the time\".</string>
@@ -653,4 +653,14 @@
     <string name="health_battery_optimization">Battery optimization is on for this app — Android may stop background collection. Set it to \"Unrestricted\".</string>
     <string name="health_no_upload_key">Auto-upload is on but no valid OpenCelliD API key is set, so uploads will be rejected.</string>
     <string name="health_uploads_behind">%1$,d measurements are waiting to upload — uploads may not be keeping up.</string>
+    <string name="main_stats_signal_scatter_button">Signal vs distance chart</string>
+    <string name="signal_scatter_title">Signal vs distance</string>
+    <string name="signal_scatter_caption">Each point is one reading: distance from the tower (x) against signal strength in dBm (y), coloured by network type.</string>
+    <string name="signal_scatter_legend">● 5G   ● 4G   ● 3G   ● 2G</string>
+    <string name="signal_scatter_loading">Pairing readings with tower positions…</string>
+    <string name="signal_scatter_empty">No data yet. Download OpenCelliD cells (Map settings) so tower positions are known, then collect.</string>
+    <string name="signal_scatter_summary">%1$,d readings paired with a known tower position.</string>
+    <string name="signal_scatter_export">Export pairs as CSV</string>
+    <string name="signal_scatter_exported">Saved to %1$s</string>
+    <string name="signal_scatter_export_failed">Export failed.</string>
 </resources>
