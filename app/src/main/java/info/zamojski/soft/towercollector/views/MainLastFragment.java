@@ -251,7 +251,7 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
         liveDot.setBackgroundTintList(ColorStateList.valueOf(dotColor));
         liveToggleButton.setText(active ? R.string.live_stop_button : R.string.live_start_button);
         int btnColor = active ? getResources().getColor(R.color.live_stop)
-                : com.google.android.material.color.MaterialColors.getColor(liveToggleButton, com.google.android.material.R.attr.colorPrimary);
+                : com.google.android.material.color.MaterialColors.getColor(liveToggleButton, androidx.appcompat.R.attr.colorPrimary);
         liveToggleButton.setBackgroundTintList(ColorStateList.valueOf(btnColor));
         updateLiveNewCells(active);
     }

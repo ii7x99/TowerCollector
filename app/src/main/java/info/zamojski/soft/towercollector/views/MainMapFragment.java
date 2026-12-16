@@ -132,7 +132,6 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
         return rootView;
     }
 
-    @Override
     private void updateLegendVisibility() {
         if (mapLegend != null)
             mapLegend.setVisibility(MyApplication.getPreferencesProvider().isMainMapOcidCoverageEnabled() ? View.VISIBLE : View.GONE);

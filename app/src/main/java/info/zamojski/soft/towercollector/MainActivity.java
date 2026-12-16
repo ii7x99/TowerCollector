@@ -428,7 +428,6 @@ public class MainActivity extends AppCompatActivity
         return super.onPrepareOptionsMenu(menu);
     }
 
-    @Override
     private void maybeShowHealthWarnings() {
         if (healthCheckShown || AppLockManager.isLockedNow() || !HealthChecker.isEnabled())
             return;
