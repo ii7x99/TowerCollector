@@ -107,6 +107,7 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
     private ImageButton shareButton;
     private RadiusMarkerClusterer markersOverlay;
     private OcidCoverageOverlay coverageOverlay;
+    private View mapLegend;
     private static final int MAX_COVERAGE_CELLS = 4000;
     private static final int MAX_OWN_CELLS = 3000;
     private Bitmap clusterIcon;
@@ -132,6 +133,11 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
     }
 
     @Override
+    private void updateLegendVisibility() {
+        if (mapLegend != null)
+            mapLegend.setVisibility(MyApplication.getPreferencesProvider().isMainMapOcidCoverageEnabled() ? View.VISIBLE : View.GONE);
+    }
+
     protected void configureOnResume() {
         super.configureOnResume();
         boolean themeChanged = reloadTheme();
@@ -139,6 +145,7 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
             reloadMapTheme();
         }
         reloadMarkers(true);
+        updateLegendVisibility();
         registerNetworkCallback();
         if (mainMapView != null) {
             mainMapView.onResume();
@@ -196,6 +203,8 @@ public class MainMapFragment extends MainFragmentBase implements FollowMyLocatio
         // gap map: drawn first so measurement markers stay on top
         coverageOverlay = new OcidCoverageOverlay(getResources().getDisplayMetrics().density);
         mainMapView.getOverlays().add(0, coverageOverlay);
+        mapLegend = view.findViewById(R.id.main_map_legend);
+        updateLegendVisibility();
         followMeButton = view.findViewById(R.id.main_map_follow_me_button);
         followMeButton.setOnLongClickListener(IMAGE_BUTTON_LONG_CLICK_LISTENER);
         myLocationButton = view.findViewById(R.id.main_map_my_location_button);
