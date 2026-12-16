@@ -41,6 +41,7 @@
         android:id="@+id/signal_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="monospace"
         android:minWidth="92dp"
         android:gravity="end"
         android:textAppearance="?attr/textAppearanceBodySmall"
