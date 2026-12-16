@@ -105,6 +105,7 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
     private TextView liveState;
     private TextView liveNewCells;
     private MaterialButton liveToggleButton;
+    private TextView bgUpload, bgCar, bgSmart, bgReminder;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -116,6 +117,7 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
     @Override
     protected void configureOnResume() {
         super.configureOnResume();
+        updateBackgroundStrip();
         getAndPrintOrClearMeasurement();
     }
 
@@ -209,6 +211,31 @@ public class MainLastFragment extends MainFragmentBase implements View.OnLongCli
                 ((MainActivity) getActivity()).toggleCollectorFromUi();
         });
         updateLiveState(MyApplication.isBackgroundTaskRunning(CollectorService.class));
+
+        bgUpload = view.findViewById(R.id.main_live_bg_upload);
+        bgCar = view.findViewById(R.id.main_live_bg_car);
+        bgSmart = view.findViewById(R.id.main_live_bg_smart);
+        bgReminder = view.findViewById(R.id.main_live_bg_reminder);
+        updateBackgroundStrip();
+    }
+
+    private void setStatus(TextView tv, boolean on, String onText) {
+        if (tv == null) return;
+        tv.setText(onText);
+        tv.setTextColor(on ? getResources().getColor(R.color.live_active) : getResources().getColor(R.color.text_secondary_light));
+    }
+
+    private void updateBackgroundStrip() {
+        if (bgUpload == null) return;
+        info.zamojski.soft.towercollector.providers.preferences.PreferencesProvider p = MyApplication.getPreferencesProvider();
+        boolean upload = p.isAutoUploadWhileCollectingEnabled();
+        boolean car = p.isCarAutoCollectEnabled();
+        boolean smart = p.isSmartSamplingEnabled();
+        int reminder = p.getNetworkModeReminderIntervalMinutes();
+        setStatus(bgUpload, upload, getString(upload ? R.string.live_bg_on : R.string.live_bg_off));
+        setStatus(bgCar, car, getString(car ? R.string.live_bg_on : R.string.live_bg_off));
+        setStatus(bgSmart, smart, getString(smart ? R.string.live_bg_on : R.string.live_bg_off));
+        setStatus(bgReminder, reminder > 0, reminder > 0 ? getString(R.string.live_bg_reminder_min, reminder) : getString(R.string.live_bg_off));
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)

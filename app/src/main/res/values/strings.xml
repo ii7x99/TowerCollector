@@ -668,4 +668,12 @@
     <string name="live_start_button">Start collecting</string>
     <string name="live_stop_button">Stop collecting</string>
     <string name="live_newcells_format">%1$d new this session</string>
+    <string name="live_bg_title">Background</string>
+    <string name="live_bg_upload_label">Auto-upload</string>
+    <string name="live_bg_car_label">Car auto-collect</string>
+    <string name="live_bg_smart_label">Smart sampling</string>
+    <string name="live_bg_reminder_label">Network reminder</string>
+    <string name="live_bg_on">On</string>
+    <string name="live_bg_off">Off</string>
+    <string name="live_bg_reminder_min">%1$d min</string>
 </resources>
