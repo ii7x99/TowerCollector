@@ -10,6 +10,9 @@
         <item name="colorSecondary">@color/brand_gold_light</item>
         <item name="colorSecondaryContainer">@color/brand_gold_container_light</item>
         <item name="colorOnSecondaryContainer">#3A2A00</item>
+        <!-- settings (androidx preference overlay) use accent/control for switches and category titles -->
+        <item name="colorAccent">@color/brand_gold_light</item>
+        <item name="colorControlActivated">@color/brand_gold_light</item>
 
         <!-- Preferences M3 style -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
@@ -36,6 +39,8 @@
         <item name="colorSecondary">@color/brand_gold_dark</item>
         <item name="colorSecondaryContainer">@color/brand_gold_container_dark</item>
         <item name="colorOnSecondaryContainer">#F6E3B8</item>
+        <item name="colorAccent">@color/brand_gold_dark</item>
+        <item name="colorControlActivated">@color/brand_gold_dark</item>
 
         <!-- Preferences M3 style -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
