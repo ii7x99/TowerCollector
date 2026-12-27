@@ -71,7 +71,9 @@ public final class HealthChecker {
             }
             try {
                 int pending = info.zamojski.soft.towercollector.dao.MeasurementsDatabase.getInstance(app)
-                        .getAllLocationsCount(true);
+                        .getPendingUploadCount(ocid,
+                                MyApplication.getPreferencesProvider().isMlsUploadEnabled(),
+                                MyApplication.getPreferencesProvider().isT0stUploadEnabled());
                 if (pending > PENDING_UPLOAD_WARN_THRESHOLD)
                     issues.add(context.getString(R.string.health_uploads_behind, pending));
             } catch (Exception ignored) {

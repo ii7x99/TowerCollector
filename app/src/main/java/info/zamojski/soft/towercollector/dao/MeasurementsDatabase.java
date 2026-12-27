@@ -242,6 +242,25 @@ public class MeasurementsDatabase {
         return lastMeasurement;
     }
 
+    /**
+     * @return number of measurements still waiting for at least one of the given upload targets
+     */
+    public int getPendingUploadCount(boolean ocid, boolean mls, boolean t0st) {
+        List<String> conditions = new ArrayList<>();
+        if (ocid)
+            conditions.add(MeasurementsTable.COLUMN_UPLOADED_TO_OCID_AT + " IS NULL");
+        if (mls)
+            conditions.add(MeasurementsTable.COLUMN_UPLOADED_TO_MLS_AT + " IS NULL");
+        if (t0st)
+            conditions.add(MeasurementsTable.COLUMN_UPLOADED_TO_T0ST_AT + " IS NULL");
+        if (conditions.isEmpty())
+            return 0;
+        String query = "SELECT COUNT(*) FROM " + MeasurementsTable.TABLE_NAME + " WHERE " + android.text.TextUtils.join(" OR ", conditions);
+        try (Cursor cursor = helper.getReadableDatabase().rawQuery(query, null)) {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        }
+    }
+
     public int getAllLocationsCount(boolean includePartiallyUploaded) {
         Timber.d("getAllLocationsCount(): Getting number of locations, including partially uploaded = %s", includePartiallyUploaded);
         int count = 0;
